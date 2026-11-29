@@ -611,6 +611,23 @@ RAP_WORD_SYLLABLES = 2.5
 WORD_SYLLABLES_BY_LANGUAGE = {"fi": RAP_WORD_SYLLABLES, "en": 1.4}
 SONG_LANGUAGE = "fi"
 
+# Telling a recited passage from a sung one, for --recite-voices (sections.py).
+# Measured on a song that does both: its singing ran at 2 to 3.7 notes a
+# second, its fast spoken passages at 4.5 to 5.2, and what separated a quick
+# sung line from recitation was how much of it was held. Each second is judged
+# over the window around it.
+SECTION_WINDOW_S = 4.0
+RECITE_ONSETS_PER_S = 4.0
+RECITE_HELD_NOTE_S = 0.3
+RECITE_HELD_FRACTION = 0.45
+# A run shorter than this joins the one before: a few quick notes in a sung
+# line are not a change of delivery.
+SECTION_MIN_S = 3.0
+# How far a boundary may move to reach a moment with no word sounding in
+# either arrangement, and how much quiet a word keeps either side of it.
+SECTION_CUT_SEARCH_S = 3.0
+SECTION_CUT_MARGIN_S = 0.04
+
 # How far a swallowed group's boundary may move from its even split, in notes,
 # to land on a wider gap. One keeps the pace within a note of what was asked
 # while still preferring a pause to the middle of a word.
