@@ -132,6 +132,13 @@ Per level, `strategy` picks how units are placed:
   said at the declared pace and the next begins on the first slot after it
   stops sounding, so a spoken word is never cut short to fit its slots and
   never lands on top of the word after it.
+- `shuffled` -- the same reciting, in an order drawn from the seed, so the
+  two levels differ. Refused without `never_split`.
+- `fitted` -- every word starts on one of the melody's notes and is never
+  shorter than recorded, up to `FIT_LENGTH_RANGE` longer. Which word is
+  scored on its length against the time to the next note, its own recorded
+  contour against the notes it covers, and how recently it was sung. Reads
+  `reading_speed` like `sequence` does.
 
 `overrides` sit on top of the level's parameters from the playfulness block
 of `config.py`, so a bank can lean a level without redefining it. Any knob

@@ -206,10 +206,14 @@ declares nothing behaves exactly as it always did**, which is what makes the
 whole thing safe to add to a bank you are happy with.
 
 The strategies are `arranged`, which chooses words to fit the tune and is what
-everything above describes, and `sequence`, which replays a bank's clips in the
-order they were recorded and loops when the song outlasts them. `sequence`
-suits a bank cut from speech, where the order carries the meaning and there is
-no vocabulary to choose from. `docs/DATA-FORMATS.md` gives the file's shape.
+everything above describes; `sequence`, which replays a bank's clips in the
+order they were recorded and loops when the song outlasts them; `shuffled`, the
+same reciting in an order drawn from the seed; and `fitted`, which starts every
+word on one of the original's notes and picks it by how its own melody and
+length fit there. The last three never cut a word short. `sequence` suits a
+bank cut from speech, where the order carries the meaning and there is no
+vocabulary to choose from, and `fitted` a spoken bank that should still follow
+the tune. `docs/DATA-FORMATS.md` gives the file's shape.
 
 Two clips get special handling, and both are worth understanding before you
 change them.
@@ -228,7 +232,7 @@ payoff rather than becoming the texture. In the example vocabulary that is
 ## Status
 
 All four build stages are done: separation and mode detection, melody and timing
-extraction, word mapping, and formant-corrected pitch shifting. 955 tests.
+extraction, word mapping, and formant-corrected pitch shifting. 964 tests.
 
 The HTTP edge and the Angular front end are built and carry their own suites.
 Neither is deployed: that needs a Google client id and somewhere to host static

@@ -184,10 +184,13 @@ All of that describes the `arranged` strategy, which is what every bank gets
 unless it says otherwise. A bank may say otherwise in a `bank.json` beside its
 clips, read by `banks.py` and always resolved to the bank as declared, so
 `--words-dir` pointed at a bank or at its standardised tier gets the declared
-behaviour either way. The other strategy is
+behaviour either way. The other strategies never cut a word. One is
 `sequence`: the recordings replayed in the order they were spoken, sorted by
 the variant index `build_bank --raw` writes, looping when they run out, with
-no seed, no draws and no coverage redraw, because the order is the content. A
+no seed, no draws and no coverage redraw, because the order is the content.
+`shuffled` is the same reciting in a seeded order, and `fitted`
+(`mapping.plan_fitted`) starts each word on a note and chooses it by how its
+own recorded contour and length fit what the singer does from there. A
 bank may also declare overrides that sit on top of a level's parameters from
 `PLAY_LEVELS`, merged onto a copy so nothing leaks into the next song of a
 batch. A bank with no `bank.json` behaves exactly as every bank did before

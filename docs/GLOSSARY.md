@@ -110,9 +110,13 @@ arrangements per rung.
 
 **Strategy**. How a bank's units are placed on the slots, declared per level
 in the bank's `bank.json` and read by `banks.py`. `arranged` is the planner:
-seeded, weighted by role and fit, redrawn for coverage. `sequence` replays
-the recordings in the order they were spoken, looping, with no randomness.
-A bank that declares nothing gets `arranged`.
+seeded, weighted by role and fit, redrawn for coverage, and it cuts a word to
+its slots. `sequence` replays the recordings in the order they were spoken,
+looping, with no randomness. `shuffled` is the same reciting in an order drawn
+from the seed. `fitted` starts every word on one of the melody's notes and
+chooses it by how its own recorded melody and length match the singer's,
+never shortening it. The last three never cut a word. A bank that declares
+nothing gets `arranged`. `banks.py` holds the list.
 
 **Word role**. The bank's words are not interchangeable, and each has a share
 of the song it should have. Weighted per level in `PLAY_LEVELS`.
@@ -160,6 +164,16 @@ shorter than `TURN_MIN_S` into its neighbours, since a stretch that short is a
 window straddling a handover rather than a singer. Cached as `turns.json`
 beside the stems; a boundary moved by hand in that file stays moved while the
 settings that produced it still match. See `docs/DATA-FORMATS.md`.
+
+**Section**. A part of the song judged sung or recited, by `sections.py` and
+only for `--recite-voices`. **Recited** means many notes a second and few of
+them held: the original speaks fast over the beat rather than singing. The
+take changes between the sung and the recited arrangement only where no word
+of either sounds. Distinct from a turn, which is about who sings, not how.
+
+**Language**. The language the original is sung in, `--language`. Only the
+conversion from the original's words to its notes reads it, for `--swallow`;
+the analysis finds notes in any language.
 
 **Chant**. The same thing said several times running, on purpose. Distinct
 from the monotony `repeat_penalty` exists to stop, which is one clip quietly

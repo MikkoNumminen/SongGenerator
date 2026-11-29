@@ -1,7 +1,7 @@
 # AI-first score
 
 How legible this repo is to an agent picking it up cold, with no memory of how
-it was built. Twelve dimensions, each scored 0-10; the score is the mean.
+it was built. Thirteen dimensions, each scored 0-10; the score is the mean.
 
 "AI-first" is not a standard metric, so the rubric is written down rather than
 assumed. Each dimension states what a 10 looks like, so a score can be argued
@@ -23,6 +23,7 @@ with instead of taken on faith.
 | 10 | **Runbooks** | The common jobs written as steps, so a task does not need reconstructing from history. |
 | 11 | **Audible verification** | A command that measures the properties a listener complains about, so "it sounds wrong" becomes a number an agent can check without ears. |
 | 12 | **Rendered verification** | A command that renders the front end and checks what a visitor actually gets: at a phone's width, from the keyboard, in both themes, and on the deployed address rather than a local one. |
+| 13 | **Findable by plain request** | A request in the owner's own everyday words leads to the right command and the reasoning behind it, without the session that settled it, and a test fails when that path breaks. |
 
 ## Iteration log
 
@@ -356,7 +357,46 @@ a rubric argument; the score stands at 8.9.
 
 ---
 
-## Current: 8.9
+### Iteration 9, the words the owner actually uses: 8.8
+
+An audit asked one question the rubric did not: could a fresh agent, with no
+memory of this repository, act on the requests as they are actually made?
+They arrive in everyday Finnish and never name a flag: *"tee tästä samalla
+tavalla"*, *"joululaulukaltainen resepti"*, *"tässä on niin laulua kuin
+nopeaa lausuntaa"*. In one session of about forty songs, every recipe that
+worked by ear was settled from requests like those, and every one of them
+lived in the assistant's own notes, with the real bank names, and nowhere
+in the repository.
+
+What the audit found:
+
+| finding | where | fixed by |
+|---|---|---|
+| no map from what gets said to what to run | nowhere | `docs/PHRASEBOOK.md`, read first, pointed at from `CLAUDE.md` and `AGENTS.md` |
+| the approved recipes (paces, shift cap, swallow, which pace for which song) only in an assistant's notes | outside the repo | "Recipes by delivery" in `docs/WORKFLOWS.md`, written as `bank.json` declarations; the real names in `.local/RECIPES.md`, untracked |
+| `AGENTS.md`'s first command promised "both levels x 7 rungs" | `AGENTS.md` | the comment, which contradicted the two-renderings rule on the same page |
+| two of the four strategies, `shuffled` and `fitted`, described nowhere outside `banks.py` and one runbook table | README, GLOSSARY, ARCHITECTURE, DATA-FORMATS | each now describes all four, and a test reads `banks.STRATEGIES` |
+| three owner rules held only in an assistant's notes: words never cut short, an approved `bank.json` never rewritten, a bank's source song never rendered | outside the repo | `AGENTS.md`, "Never do these" |
+| the preferred separator not stated anywhere an agent starts | outside the repo | `AGENTS.md`'s first command and the stems rule |
+| "Section", "recited" and "language" used as terms, undefined | GLOSSARY | defined |
+| this page's own summary called audible verification 6 while its table said 9 | here | the summary |
+
+Three new tests in `tests/test_docs.py` hold the phrasebook to the code: every
+flag it names exists in the parser, every runbook section it points at exists
+as a heading, and both agent entry points link it. A fourth fails when any
+strategy in `banks.STRATEGIES` goes undescribed in the four docs that explain
+banks.
+
+Dimension 13 is added rather than folded into onboarding, because the failure
+is different: onboarding asks whether an agent knows the rules, and this asks
+whether it can get from a sentence to a command. It scores 8. Not 10, because
+the phrasebook is proven only against the requests of the sessions that wrote
+it, and a new kind of request still needs a person to add its row. The rule in
+`AGENTS.md`'s table of what to update says so.
+
+---
+
+## Current: 8.8
 
 | # | Dimension | 0 | now |
 |---|---|---|---|
@@ -372,15 +412,17 @@ a rubric argument; the score stands at 8.9.
 | 10 | Runbooks | 3 | 10 |
 | 11 | Audible verification | 0 | 9 |
 | 12 | Rendered verification | 0 | 2 |
+| 13 | Findable by plain request | 0 | 8 |
 
-**Mean: 8.9**, against **4.2** at baseline scored the same way.
+**Mean: 8.8**, against **3.8** at baseline scored the same way.
 
-Both of those numbers are over twelve dimensions, and every earlier score in
+Both of those numbers are over thirteen dimensions, and every earlier score in
 this log is a mean over however many dimensions existed when it was written, so
 they are not comparable to each other. Only the two numbers in this paragraph
-are. Dimensions 11 and 12 score 0 at baseline rather than being left blank: the
-repo had nothing that measured what a render sounds like, and nothing that
-looked at what a visitor is served. Dimension 12 is a little unfair to the
+are. Dimensions 11 to 13 score 0 at baseline rather than being left blank: the
+repo had nothing that measured what a render sounds like, nothing that
+looked at what a visitor is served, and nothing that led from a plain request
+to a command. Dimension 12 is a little unfair to the
 baseline, which had no site to serve, and it is scored anyway, because a 0 for
 "there was nothing" and a 0 for "there is something and nobody checks it" are
 the same number to whoever is reading the table.
@@ -388,8 +430,8 @@ the same number to whoever is reading the table.
 The suite was 159 tests at baseline; what it is now lives in the README, which
 is checked against it.
 
-Rendered verification (2) and audible verification (6) are the two largest
-gaps, and they are the same gap twice: the only dimensions where a green suite
+Rendered verification (2) is the largest gap, and audible verification (9)
+the same gap in a milder form: the only dimensions where a green suite
 says nothing about whether the thing did its job. One is answered by listening
 and the other by opening a browser, and neither is answered by a command yet.
 Rendered verification is worth closing first, because its failure mode is the

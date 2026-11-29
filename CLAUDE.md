@@ -4,7 +4,8 @@ The working guidance lives in **[AGENTS.md](AGENTS.md)**, how to run things,
 what must never be touched, where the traps are, and the reading order. This
 file exists because agents look for this name; the content is not duplicated.
 
-Read [AGENTS.md](AGENTS.md) first.
+Read [AGENTS.md](AGENTS.md) first. Requests arrive in everyday Finnish;
+[docs/PHRASEBOOK.md](docs/PHRASEBOOK.md) says what each one means here.
 
 ## Nothing merges without the owner's word
 
