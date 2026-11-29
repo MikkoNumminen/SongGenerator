@@ -145,3 +145,28 @@ class TestSwallowFlag:
         assert cli.swallow_notes(3.0, units) == pytest.approx(
             max(1.0, 3.0 * config.RAP_WORD_SYLLABLES / per_word))
         assert cli.swallow_notes(0.01, units) == 1.0
+
+    def test_an_english_song_counts_its_words_as_english_ones(self):
+        """The analysis finds notes, not words. Read with the Finnish word
+        length, an English song gave each bank word four or five of its
+        words, and a rap song came back with about half its words."""
+        a, b, c = list(config.WORD_SYLLABLES)[:3]
+        units = [make_unit([a]), make_unit([b, c])]
+        fi = cli.swallow_notes(3.0, units, "fi")
+        en = cli.swallow_notes(3.0, units, "en")
+        assert fi == cli.swallow_notes(3.0, units)
+        assert en == pytest.approx(
+            fi * config.WORD_SYLLABLES_BY_LANGUAGE["en"]
+            / config.WORD_SYLLABLES_BY_LANGUAGE["fi"])
+        assert en < fi
+
+    def test_the_language_reaches_the_filename_only_when_it_is_not_the_default(self):
+        assert cli.variant_tag(parse("--swallow", "3", "--language", "en")) \
+            == "swallow3-en"
+        assert cli.variant_tag(parse("--swallow", "3", "--language", "fi")) \
+            == "swallow3"
+        assert cli.variant_tag(parse("--language", "en")) is None
+
+    def test_an_unknown_language_is_refused(self):
+        with pytest.raises(SystemExit):
+            parse("--language", "sv")

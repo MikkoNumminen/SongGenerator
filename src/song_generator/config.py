@@ -601,6 +601,16 @@ DEFAULT_BANK = "example"
 # checked against the ear and moved.
 RAP_WORD_SYLLABLES = 2.5
 
+# The same estimate per language the ORIGINAL is sung in, chosen with
+# --language. Nothing in the analysis knows a language: it finds notes, one per
+# sung syllable, in any of them. Only this conversion from words to notes does,
+# and an English song read with the Finnish figure gave every bank word 6.5
+# notes, four or five English words, so a rap song in English came back with
+# about half the words it should have, each drawn out slow. English lyrics
+# average about 1.3 to 1.5 syllables a word.
+WORD_SYLLABLES_BY_LANGUAGE = {"fi": RAP_WORD_SYLLABLES, "en": 1.4}
+SONG_LANGUAGE = "fi"
+
 # How far a swallowed group's boundary may move from its even split, in notes,
 # to land on a wider gap. One keeps the pace within a note of what was asked
 # while still preferring a pause to the middle of a word.

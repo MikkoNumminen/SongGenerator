@@ -103,7 +103,7 @@ def swallow_words(args: argparse.Namespace, voice: str) -> float | None:
     return chosen
 
 
-def swallow_notes(words: float, units) -> float:
+def swallow_notes(words: float, units, language: str | None = None) -> float:
     """Words to swallow per bank word, as notes per bank syllable.
 
     The analysis finds notes, one per sung syllable, and the planner puts one
@@ -111,11 +111,16 @@ def swallow_notes(words: float, units) -> float:
     of its syllables to take N * RAP_WORD_SYLLABLES notes, shared out over the
     syllables the bank's words have on average. Never under one note: a bank
     syllable cannot sound on part of one.
+
+    language is the language the original is sung in, which decides how many
+    notes one of its words is (WORD_SYLLABLES_BY_LANGUAGE). None is
+    SONG_LANGUAGE.
     """
     words_held = sum(len(u.words) for u in units)
     bank_syllables = (sum(u.syllables for u in units) / words_held
                       if words_held else 1.0)
-    return max(1.0, words * config.RAP_WORD_SYLLABLES / bank_syllables)
+    per_word = config.WORD_SYLLABLES_BY_LANGUAGE[language or config.SONG_LANGUAGE]
+    return max(1.0, words * per_word / bank_syllables)
 
 
 def _number_word(value: float) -> str:
@@ -134,6 +139,11 @@ def swallow_word(args: argparse.Namespace) -> str | None:
                                                            s[0] or "")):
         span = _number_word(lo) if lo == hi else f"{_number_word(lo)}-{_number_word(hi)}"
         parts.append(f"{who}{span}" if who else span)
+    # The same --swallow swallows a different number of notes in another
+    # language, so the take is a different take and must not share a name.
+    language = getattr(args, "language", None) or config.SONG_LANGUAGE
+    if language != config.SONG_LANGUAGE:
+        parts.append(language)
     return "swallow" + "-".join(parts)
 
 
@@ -181,6 +191,12 @@ def build_parser() -> argparse.ArgumentParser:
                         "syllable is far too many words. 2-4 for everybody, "
                         "VOICE=2.4 for one voice of --voices: 2-4 "
                         "voice=2.4 makes that voice a quarter quicker")
+    p.add_argument("--language", choices=sorted(config.WORD_SYLLABLES_BY_LANGUAGE),
+                   default=config.SONG_LANGUAGE,
+                   help="the language the original is sung in. Only --swallow"
+                        " reads it: it decides how many of the song's notes"
+                        " one of its words is, and English words are about"
+                        " half as long as Finnish ones")
     p.add_argument("--keep-original", type=keep_ranges, default=None,
                    metavar="RANGES",
                    help="leave the original vocal alone in these stretches, "
@@ -941,13 +957,13 @@ def main(argv: list[str] | None = None) -> int:
         if words is None:
             voice_slots[name] = slots
             continue
-        per = swallow_notes(words, voice_units)
+        per = swallow_notes(words, voice_units, args.language)
         swallow_per[name] = per
         voice_slots[name] = swallow_slots(slots, per)
         if not args.json:
             who = f" ({name})" if len(voices) > 1 else ""
             print(f"  swallow{who}  each bank word over {words:g} of the song's"
-                  f" words: {per:.2f} notes per bank syllable,"
+                  f" {args.language} words: {per:.2f} notes per bank syllable,"
                   f" {len(slots)} -> {len(voice_slots[name])} slots")
 
     unreachable = {name: arrange.unreachable_words(voice_units)
