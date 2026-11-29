@@ -1289,7 +1289,9 @@ def heard_error(unit: Unit, landing: list[Slot], split: bool,
 
 def sing_fitted(slots: list[Slot],
                 pick: Callable[[list[Slot], int, int], Unit | None],
-                speed: float = 1.0, split: bool = True) -> Plan:
+                speed: float = 1.0, split: bool = True,
+                keep: Callable[[Placement], bool] | None = None,
+                placed: Callable[[Unit], None] | None = None) -> Plan:
     """Lay whole words onto the melody, each starting on one of its notes.
 
     The placement rule for the fitted strategy, shared by the planner and by
@@ -1303,6 +1305,16 @@ def sing_fitted(slots: list[Slot],
     natural length, so nothing is cut or hurried. A note the previous word is
     still sounding over is sung over rather than landed on, so nothing
     overlaps either.
+
+    keep, when given, says whether a placement will be heard: --voices plans
+    each voice over the whole song and keeps only the words that start in
+    its own turns, and --keep-original drops a word that would ring into a
+    kept range. Asked here, a word that would be dropped is never placed and
+    the cursor does not move, so the next note is tried instead. Dropped
+    afterwards, a fitted word several seconds long left that whole stretch
+    of the voice's own turn silent, because everything after it had been
+    laid out to follow it. placed is told about every word that stays, so a
+    planner counts repetition on what is heard.
     """
     plan = Plan(slots_total=len(slots))
     flat = [slot for group in group_phrases(slots) for slot in group]
@@ -1325,7 +1337,7 @@ def sing_fitted(slots: list[Slot],
         while j < len(flat) and flat[j].onset_s < slot.onset_s + target - 1e-9:
             j += 1
         covered = flat[i:j]
-        plan.placements.append(Placement(
+        placement = Placement(
             unit=unit,
             onset_s=slot.onset_s,
             slot_span_s=given,
@@ -1335,7 +1347,14 @@ def sing_fitted(slots: list[Slot],
             slots=list(landing),
             split=split,
             target_s=target,
-        ))
+        )
+        if keep is not None and not keep(placement):
+            at -= 1
+            i += 1
+            continue
+        plan.placements.append(placement)
+        if placed is not None:
+            placed(unit)
         plan.slots_used += len(covered)
         cursor = slot.onset_s + target
         i = j
@@ -1344,7 +1363,8 @@ def sing_fitted(slots: list[Slot],
 
 def plan_fitted(slots: list[Slot], units: list[Unit], rng: random.Random,
                 play: dict | None = None, reading_speed: float = 1.0,
-                split: bool = True, shift_cap: float | None = None) -> Plan:
+                split: bool = True, shift_cap: float | None = None,
+                keep: Callable[[Placement], bool] | None = None) -> Plan:
     """Choose each word by how it would sound where the singer sings next.
 
     For every note a word could start on, each unit in the bank is scored on
@@ -1400,14 +1420,16 @@ def plan_fitted(slots: list[Slot], units: list[Unit], rng: random.Random,
         scored = sorted((cost(u, flat, i), n, u) for n, u in enumerate(candidates))
         best = scored[0][0]
         top = [u for c, _, u in scored if c <= best + band] or [scored[0][2]]
-        unit = rng.choice(top)
+        return rng.choice(top)
+
+    def placed(unit: Unit) -> None:
         used[said(unit)] = used.get(said(unit), 0) + 1
         recent.append(said(unit))
         del recent[:-max(1, int(config.FIT_RECENT_WINDOW))]
         last[0] = unit.name
-        return unit
 
-    return sing_fitted(slots, pick, speed, split=split)
+    return sing_fitted(slots, pick, speed, split=split, keep=keep,
+                       placed=placed)
 
 
 # ---------------------------------------------------------------------------
