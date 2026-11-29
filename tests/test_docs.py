@@ -34,6 +34,7 @@ def read(path: Path) -> str:
     "docs/DATA-FORMATS.md",
     "docs/TODO.md",
     "docs/AI-FIRST.md",
+    "docs/PHRASEBOOK.md",
 ])
 def test_documented_files_exist(name):
     assert (ROOT / name).is_file(), f"{name} is referenced as part of the docs set"
@@ -73,7 +74,7 @@ def _referenced_constants(text: str) -> set[str]:
 @pytest.mark.parametrize("doc", [
     "AGENTS.md", "README.md",
     "docs/WORKFLOWS.md", "docs/GLOSSARY.md",
-    "docs/ARCHITECTURE.md", "docs/DATA-FORMATS.md",
+    "docs/ARCHITECTURE.md", "docs/DATA-FORMATS.md", "docs/PHRASEBOOK.md",
 ])
 def test_constants_named_in_docs_actually_exist(doc):
     """Naming a constant that was renamed sends a reader hunting for nothing."""
@@ -81,7 +82,7 @@ def test_constants_named_in_docs_actually_exist(doc):
     # Words that look like constants but are prose or JSON keys.
     allowed = {
         "AGENTS", "README", "GLOSSARY", "ARCHITECTURE", "WORKFLOWS", "CLAUDE",
-        "AZURE", "DESIGN",
+        "AZURE", "DESIGN", "PHRASEBOOK", "RECIPES",
         "DEMUCS", "WORLD", "PATH", "JSON", "LUFS", "PYTHONPATH", "GPU",
         "NVIDIA", "TSV", "BOM", "DENSITY", "CLIMAXES", "STAGE", "LISTEN",
         "FIRST", "FORMATS", "BRAVO", "OTHER", "PLAYFULNESS", "SOURCES",
@@ -339,3 +340,58 @@ def test_a_test_count_in_the_docs_matches_the_suite():
         f"{path} says {claimed} tests, the suite collects {found.group(1)}.\n"
         f"    {line}"
     )
+
+
+# ---------------------------------------------------------------------------
+# The phrasebook: everyday requests mapped to what to run. Its whole value is
+# that a reader can follow a row without checking it, so every flag and every
+# section a row names has to exist.
+# ---------------------------------------------------------------------------
+
+def _phrasebook() -> str:
+    return read(DOCS / "PHRASEBOOK.md")
+
+
+def test_every_flag_the_phrasebook_names_exists():
+    from song_generator.cli import build_parser
+    flags = {o for a in build_parser()._actions for o in a.option_strings}
+    named = set(re.findall(r"(?<![\w-])--[a-z][a-z-]+", _phrasebook()))
+    missing = sorted(named - flags)
+    assert not missing, f"PHRASEBOOK.md names flags the CLI does not have: {missing}"
+
+
+def test_every_section_the_phrasebook_points_at_exists():
+    """A row says WORKFLOWS "heading" or AGENTS.md "phrase"; a renamed
+    heading would leave the row pointing at nothing."""
+    headings = [h.strip() for h in re.findall(
+        r"^#{2,3} (.+)$", read(DOCS / "WORKFLOWS.md"), re.M)]
+    agents = read(ROOT / "AGENTS.md")
+    cites = re.findall(r'(WORKFLOWS|AGENTS\.md)((?: ?"[^"]+",?)+)', _phrasebook())
+    assert cites, "the phrasebook should point at the runbooks"
+    for where, quoted in cites:
+        for name in re.findall(r'"([^"]+)"', quoted):
+            if where == "WORKFLOWS":
+                assert any(h.startswith(name) for h in headings), (
+                    f"PHRASEBOOK.md points at WORKFLOWS {name!r}, no such heading")
+            else:
+                assert name in agents, (
+                    f"PHRASEBOOK.md points at AGENTS.md {name!r}, not found there")
+
+
+def test_the_phrasebook_is_where_an_agent_starts():
+    for doc in ("AGENTS.md", "CLAUDE.md"):
+        assert "docs/PHRASEBOOK.md" in read(ROOT / doc), (
+            f"{doc} should send a reader to the phrasebook")
+
+
+@pytest.mark.parametrize("doc", [
+    "README.md", "docs/GLOSSARY.md", "docs/ARCHITECTURE.md",
+    "docs/DATA-FORMATS.md",
+])
+def test_every_strategy_is_described(doc):
+    """Two of the four strategies went undescribed in every one of these for
+    as long as they existed, while the code and WORKFLOWS knew them."""
+    from song_generator import banks
+    text = read(ROOT / doc)
+    missing = [s for s in banks.STRATEGIES if f"`{s}`" not in text]
+    assert not missing, f"{doc} never describes strategies {missing}"

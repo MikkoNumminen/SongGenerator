@@ -8,13 +8,19 @@ recordings; one holds words said by a speech model in a separate project, which
 arrive as finished wavs through `tts_bank.py`. Neither the mapper nor the
 renderer knows which kind it is holding.
 
+**Requests arrive in everyday Finnish** ("tee tästä", "sama tälle",
+"räppiä", "sanat pitää laulaa"), rarely naming a flag.
+[docs/PHRASEBOOK.md](docs/PHRASEBOOK.md) maps what gets said to what to run
+and where the reasoning lives. Read it before acting on a request that names
+no flag.
+
 ## Run things this way
 
 The venv is deliberately isolated (torch, demucs and heavy audio deps live
 there and must not leak into other projects). Always use it explicitly:
 
 ```powershell
-.\.venv\Scripts\song-generator.exe input\song.mp4              # full run, both levels x 7 rungs
+.\.venv\Scripts\song-generator.exe input\song.mp4 --separator roformer   # conservative and wild, full mimicry
 .\.venv\Scripts\python.exe -m pytest tests\ -q                        # the whole suite, ~50s
 .\.venv\Scripts\python.exe -m song_generator.build_bank        # rebuild the word bank
 .\.venv\Scripts\python.exe -m song_generator.doctor            # diagnose anything
@@ -100,8 +106,27 @@ Tests need `PYTHONPATH` pointed at `src` unless the package is installed:
   hand-named recordings; it now refuses unless told otherwise, and checks again
   at write time, since a clip renamed into the folder mid-run is the same hand
   work. Any new tool that writes clips needs the same refusal.
+- **Never sing a word cut short.** Every word a bank sings is heard whole:
+  not syllabified, not clipped at its end. `arranged` cuts every placement to
+  its slots by design, and `never_split` alone does not stop that, so a bank
+  that must sound whole declares `fitted`, `shuffled` or `sequence` on both
+  levels with `never_split`. "truncated 0" in the run report does not prove a
+  word is whole either: a clip cut mid-sound in its source sounds cut
+  whatever the planner does. See `docs/WORKFLOWS.md`, "Tune a bank of
+  generated voices".
+- **Never rewrite an approved recipe's `bank.json` for another song.** A
+  declaration the owner approved by ear is kept beside itself as
+  `bank.json.approved`, and the take with its seed and `.arr` logs under
+  `.local/approved/<recipe>/`. A song that wants a different pace gets a copy
+  of the bank with its own declaration, registered under its own name.
+- **Never render a bank's own source song.** A song clips were cut from is
+  source material, not a render target, and belongs in no batch. Check
+  provenance in `input/SOURCES.md`, not duration.
 - **Never re-separate needlessly.** Stems are cached under `work/<song>/`.
-  Separation is by far the slowest stage; everything else is seconds.
+  Separation is by far the slowest stage; everything else is seconds. A new
+  song is separated with `--separator roformer`, which the banks were cut
+  with; the cache does not record which separator made it, so an old song
+  keeps its stems unless `--force` is passed.
 
 ## Where the traps are
 
@@ -331,6 +356,7 @@ So when behaviour changes, update the docs in the same commit:
 | A file written to disk | `docs/DATA-FORMATS.md` |
 | How to do something, or a knob worth turning | `docs/WORKFLOWS.md` |
 | A trap that cost time once | this file |
+| A new way the owner asks for something | `docs/PHRASEBOOK.md` |
 
 Measured claims belong in the docs with their numbers, since "the shout was
 too loud" ages badly and "the shout was 34% of what got sung against the core
@@ -338,12 +364,13 @@ words' 29%" does not.
 
 ## Reading order
 
-1. `docs/GLOSSARY.md`. What slot, unit, phrase, mimicry and fold mean here.
+1. `docs/PHRASEBOOK.md`. What a request in everyday Finnish means here.
+2. `docs/GLOSSARY.md`. What slot, unit, phrase, mimicry and fold mean here.
    These are load-bearing terms; guessing at them will mislead you.
-2. `docs/ARCHITECTURE.md`. The pipeline, module by module.
-3. `src/song_generator/config.py`. Every decision that can be tuned, and why.
-4. `docs/WORKFLOWS.md`. The recipes for common jobs.
-5. `docs/TODO.md`. What is deliberately unfinished, including Mode B.
+3. `docs/ARCHITECTURE.md`. The pipeline, module by module.
+4. `src/song_generator/config.py`. Every decision that can be tuned, and why.
+5. `docs/WORKFLOWS.md`. The recipes for common jobs.
+6. `docs/TODO.md`. What is deliberately unfinished, including Mode B.
 
 ## Verifying a change
 
