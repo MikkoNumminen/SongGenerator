@@ -13,6 +13,7 @@ import numpy as np
 
 from . import __version__, arrange, audio_io, banks, config
 from . import keep
+from . import sections as parts
 from . import turns as take
 from .analysis import analyse, report as analysis_report
 from .detect import detect_vocal
@@ -183,6 +184,14 @@ def build_parser() -> argparse.ArgumentParser:
                    help="sing from several banks, the voice changing wherever "
                         "the original singer does, in the order given; "
                         "replaces --bank [needs: pip install -e .[voices]]")
+    p.add_argument("--recite-voices", nargs="+", default=None, metavar="BANK",
+                   choices=sorted(config.BANKS),
+                   help="for a song that both sings and recites fast: these "
+                        "banks take the passages the original recites, and "
+                        "--voices or --bank the ones it sings. Each passage "
+                        "is told from the original's notes, and the voice "
+                        "changes only where no word sounds. --swallow does "
+                        "not apply to them")
     p.add_argument("--swallow", type=swallow_range, nargs="+", default=None,
                    metavar="WORDS",
                    help="each bank word swallows this many of the original's "
@@ -273,6 +282,34 @@ def refuse_contradicting_voices(parser: argparse.ArgumentParser,
                      "combined")
 
 
+def refuse_contradicting_recite(parser: argparse.ArgumentParser,
+                                args: argparse.Namespace) -> None:
+    """--recite-voices with something it cannot be combined with.
+
+    A sectioned take is joined from two arrangements, and the logs it writes
+    describe what each voice sang in it, so no one log replays it: its seed
+    does. A bank named among both the singing and the reciting voices would
+    write both of its logs into one folder.
+    """
+    if args.recite_voices is None:
+        return
+    repeated = sorted({v for v in args.recite_voices
+                       if args.recite_voices.count(v) > 1})
+    if repeated:
+        parser.error(f"--recite-voices names {', '.join(repeated)} more than once")
+    if args.arrangement is not None:
+        parser.error("--recite-voices joins two arrangements, and a log "
+                     "replays one; bring a sectioned take back with --seed")
+    if args.words_dir is not None:
+        parser.error("--recite-voices names its banks from the bank table, so "
+                     "it cannot be combined with --words-dir")
+    both = sorted(set(args.recite_voices)
+                  & set(args.voices or [args.bank or config.DEFAULT_BANK]))
+    if both:
+        parser.error(f"{', '.join(both)} cannot both sing and recite; give "
+                     "the reciting passages their own bank")
+
+
 def singing_names(args: argparse.Namespace) -> list[str]:
     """Who sings in this run: every voice, or the one bank, or the directory
     --words-dir points at. One definition, because the output folder, the
@@ -287,8 +324,11 @@ def output_bank_name(args: argparse.Namespace) -> str:
     """The name outputs are filed under: the chosen bank, the directory itself
     when --words-dir bypasses the bank table, or every voice joined by "+" when
     several take turns, so a turn-taking render never lands in the folder of
-    one of its banks and replaces that bank's own take."""
-    return "+".join(singing_names(args))
+    one of its banks and replaces that bank's own take. Reciting voices are
+    named after a dot, so a sectioned take never replaces a sung one."""
+    sung = "+".join(singing_names(args))
+    recite = getattr(args, "recite_voices", None)
+    return f"{sung}.recite-{'+'.join(recite)}" if recite else sung
 
 
 def refuse_contradicting_swallow(parser: argparse.ArgumentParser,
@@ -400,6 +440,40 @@ def arrange_voices(voices, voice_slots, turns, level: str, seed: int,
                 song, whole[v].bank, level, whole[v].seed)
             for v in range(n)]
     return plan, sung, draws, owners
+
+
+def sectioned(sung, voices, n_sung, voice_slots, turns, level: str, seed: int,
+              song: str, kept, sections, quiet: bool = False):
+    """The sung take joined with a recited one, section by section.
+
+    sung is what arrange_voices returned for the singing voices. The reciting
+    voices are arranged over the whole song from the same seed, then each
+    section keeps the arrangement that suits it, changing only where neither
+    has a word sounding (sections.cuts). Returns what arrange_voices does,
+    over every voice: the singing ones first, then the reciting ones, each
+    described by what it sings in the joined take, so its log reads as what
+    was heard.
+    """
+    plan_s, _, draws_s, owners_s = sung
+    plan_r, _, draws_r, owners_r = arrange_voices(
+        voices[n_sung:], voice_slots, turns, level, seed, song, kept=kept)
+    changes, skipped = parts.cuts(sections, plan_s, plan_r)
+    first = sections[0].recited if sections else False
+    plan, owners = parts.join(plan_s, owners_s, plan_r, owners_r, first,
+                              changes, n_sung)
+    if not quiet:
+        for t, recited in changes:
+            print(f"  cut       {fmt_duration(t)}  -> "
+                  f"{'recited' if recited else 'sung'}")
+        for t in skipped:
+            print(f"  SECTION   no moment without a word near "
+                  f"{fmt_duration(t)}; the passage before it runs on")
+    described = [arrange.describe(
+                     Plan(placements=[p for p, o in zip(plan.placements, owners)
+                                      if o == v]),
+                     song, str(voices[v][2]), level, seed)
+                 for v in range(len(voices))]
+    return plan, described, list(draws_s) + list(draws_r), owners
 
 
 def refuse_other_grid(logged: float | None, current: float | None,
@@ -732,6 +806,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"--ladder renders every rung, so it cannot be combined "
                      f"with {named[0]}, which names one")
     refuse_contradicting_voices(parser, args)
+    refuse_contradicting_recite(parser, args)
     refuse_contradicting_swallow(parser, args)
     if args.keep_original and args.no_words:
         parser.error("--no-words writes the band alone, so it cannot keep the "
@@ -855,10 +930,15 @@ def main(argv: list[str] | None = None) -> int:
     # run was pointed at, directory actually sung from, its units); a plain
     # run is a list of one, so everything below serves both.
     names = singing_names(args)
+    recite_names = list(args.recite_voices or [])
+    # The reciting voices come after the singing ones in this one list, so
+    # the bus check, the bank reports and the vibrato serve both.
+    n_sung = len(names)
     voices: list[tuple[str, Path, Path, list]] = []
     bus_levels: set[float | None] = set()
-    for name in names:
+    for name in names + recite_names:
         words_dir = (args.words_dir if args.words_dir and not args.voices
+                     and name not in recite_names
                      else Path(config.BANKS[name]))
         # A bank may sit at its own level against the bed. A speaking voice
         # needs more than a shouted one to be heard over a band. banks resolves
@@ -950,9 +1030,9 @@ def main(argv: list[str] | None = None) -> int:
 
     # Each voice may swallow at its own pace, so each gets its own slots.
     # After the kept ranges, whose phrase breaks stop any group spanning one.
-    voice_slots = {}
+    voice_slots = {name: slots for name in recite_names}
     swallow_per: dict[str, float] = {}
-    for name, _, _, voice_units in voices:
+    for name, _, _, voice_units in voices[:n_sung]:
         words = swallow_words(args, name)
         if words is None:
             voice_slots[name] = slots
@@ -961,7 +1041,7 @@ def main(argv: list[str] | None = None) -> int:
         swallow_per[name] = per
         voice_slots[name] = swallow_slots(slots, per)
         if not args.json:
-            who = f" ({name})" if len(voices) > 1 else ""
+            who = f" ({name})" if n_sung > 1 else ""
             print(f"  swallow{who}  each bank word over {words:g} of the song's"
                   f" {args.language} words: {per:.2f} notes per bank syllable,"
                   f" {len(slots)} -> {len(voice_slots[name])} slots")
@@ -979,7 +1059,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  BANK      holds no clip saying{who}: {', '.join(missing)}")
 
     turns: list[take.Turn] = []
-    if len(voices) > 1:
+    if n_sung > 1 or len(recite_names) > 1:
         try:
             turns, cached, kept_previous = take.load_or_detect(
                 work, stems.vocal, config.SAMPLE_RATE,
@@ -994,13 +1074,26 @@ def main(argv: list[str] | None = None) -> int:
             for k, turn in enumerate(turns):
                 print(f"    {fmt_duration(turn.start_s):>6} - "
                       f"{fmt_duration(turn.end_s):<6}  singer {turn.speaker:<3}"
-                      f" -> {names[k % len(names)]}")
+                      f" -> {names[k % len(names)]}"
+                      + (f" / {recite_names[k % len(recite_names)]}"
+                         if recite_names else ""))
             if kept_previous is not None:
                 print(f"  turns     measured again; the file before, with any"
                       f" hand edits, is {kept_previous}")
-        if len(turns) < len(voices) and not args.json:
-            print(f"  TURNS     only {len(turns)} turn(s) for {len(voices)}"
-                  f" voices, so {', '.join(names[len(turns):])} sings nothing")
+        for group in (names, recite_names):
+            if 1 < len(group) and len(turns) < len(group) and not args.json:
+                print(f"  TURNS     only {len(turns)} turn(s) for {len(group)}"
+                      f" voices, so {', '.join(group[len(turns):])} sings nothing")
+
+    sections: list[parts.Section] = []
+    if recite_names:
+        sections = parts.classify([n.__dict__ for n in analysis.notes], duration)
+        if not args.json:
+            print(f"  sections  {sum(s.recited for s in sections)} recited"
+                  f" of {len(sections)}, from the original's notes")
+            for s in sections:
+                print(f"    {fmt_duration(s.start_s):>6} - {fmt_duration(s.end_s):<6}"
+                      f"  {'recited' if s.recited else 'sung'}")
 
     # Both levels, every time. Which one is funnier is a listening decision, so
     # a run that produced one of them and offered the other had not finished
@@ -1063,8 +1156,13 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 seed = args.seed if args.seed is not None else random.randrange(1, 1_000_000)
                 word_plan, drawn, draws, owners = arrange_voices(
-                    voices, voice_slots, turns, level, seed, args.input.stem,
-                    kept=kept_ranges)
+                    voices[:n_sung], voice_slots, turns, level, seed,
+                    args.input.stem, kept=kept_ranges)
+                if recite_names:
+                    word_plan, drawn, draws, owners = sectioned(
+                        (word_plan, drawn, draws, owners), voices, n_sung,
+                        voice_slots, turns, level, seed, args.input.stem,
+                        kept_ranges, sections, quiet=args.json)
                 if len(voices) > 1 and not args.json:
                     # The run's own seed, which brings the whole take back.
                     # Each voice's log records the seed its draw survived on.

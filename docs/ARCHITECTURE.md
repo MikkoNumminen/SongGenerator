@@ -35,6 +35,11 @@ song.mp4
    │                    who is singing when, from the vocal stem and the
    │                    notes above; a plain run never calls this
    │
+   ├─ sections.py ───── --recite-voices only
+   │                    which parts are sung and which recited, from the
+   │                    notes above; joins the two arrangements into one
+   │                    plan, changing only where no word sounds
+   │
    ├─ arrange.py ────── playfulness ──── one arrangement per level, logged
    │      slice_words      words cut out of recorded phrases
    │      build            drawn from a seed, redrawn until coverage holds
@@ -66,6 +71,7 @@ song.mp4
 | `banks.py` | Per-bank behaviour from `bank.json`: which strategy each level uses, and its overrides | `strategy_for`, `overrides_for` |
 | `keep.py` | Stretches where the original vocal is left alone (`--keep-original`): no words there, and the stem laid back onto the bed | `parse_ranges`, `outside`, `with_original` |
 | `turns.py` | Who is singing when, so `--voices` can switch banks wherever the original singer changes | `detect`, `load_or_detect`, `take_turns` |
+| `sections.py` | Which parts of the song are sung and which recited, so `--recite-voices` can take the recited ones; joins the two arrangements where no word sounds | `classify`, `cuts`, `join` |
 | `pitchshift.py` | WORLD or Rubber Band; octave folding; unvoiced frames restored from the source | `render_unit`, `fold_shift` |
 | `config.py` | Every tunable, grouped by stage, with the reasoning |, |
 | `util.py` | Device resolution, work-dir naming, glob expansion, word scoring | `resolve_device`, `work_dir_for`, `expand`, `word_similarity` |

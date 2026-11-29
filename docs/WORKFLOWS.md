@@ -69,6 +69,7 @@ costs is the files.
 | `--no-shift` | Words at their own recorded pitch |
 | `--swallow 2-4` | Fold 2-4 of the original's words into one bank syllable, for rap; see below |
 | `--language en` | The original is sung in English, so `--swallow` counts its words as English ones |
+| `--recite-voices <bank>...` | Other banks take the passages the original recites fast; see below |
 | `--keep-original "0:24-0:30"` | Leave the original vocal in those stretches, for whistling and anything else that is not words; see below |
 | `--rows 30` | Print more of the extracted note table |
 | `--json` | Machine-readable summary |
@@ -527,6 +528,98 @@ exactly.
 was drawn against, so replaying it with `--arrangement` needs the same
 `--swallow` value the render was made with. A different value folds the
 slots differently and the arrangement no longer lines up with them.
+
+---
+
+## A song that both sings and recites: `--recite-voices`
+
+```powershell
+.\.venv\Scripts\song-generator.exe input\song.mp4 --voices <voiceA> <voiceB> `
+    --recite-voices <voiceA-rap> <voiceB-rap> --separator roformer `
+    --language en --swallow 2.6 <voiceB>=2.05
+```
+
+Some songs hold long sung lines and then speak a passage fast over the beat.
+A bank set up for one delivery gets the other wrong: the singing setup draws
+the fast words out, and the reciting one rattles through the held lines.
+`--recite-voices` names the banks for the recited passages, and `--voices`
+(or `--bank`) keeps the sung ones.
+
+The run arranges the song twice from the one seed, once per set of voices,
+and `sections.py` decides which arrangement each part keeps:
+
+1. **Telling the parts apart.** Each second of the original is judged over
+   the `SECTION_WINDOW_S` (4 s) around it. It is recited when the original
+   starts at least `RECITE_ONSETS_PER_S` (4) notes a second there and less
+   than `RECITE_HELD_FRACTION` (0.45) of the singing is in notes held
+   `RECITE_HELD_NOTE_S` (0.3 s) or longer. A quick sung line still holds some
+   of its notes, so speed alone is not enough. A run shorter than
+   `SECTION_MIN_S` (3 s) joins the one before it. On the song this was
+   measured on, the singing ran at 2 to 3.7 notes a second and the recited
+   passages at 4.5 to 5.2.
+2. **Where the voice changes.** A boundary moves to the nearest moment, within
+   `SECTION_CUT_SEARCH_S` (3 s), when neither arrangement has a word sounding,
+   with `SECTION_CUT_MARGIN_S` either side. No word is cut at a boundary. A
+   boundary with no such moment near it is left out and reported, and the
+   part before it runs on.
+3. **One plan, one mix.** Each word comes from the arrangement its part keeps,
+   and the joined plan is rendered and mixed once, so the band runs on
+   untouched across every change.
+
+The run report lists the parts and the cut times. The output folder names
+both sets of voices, `<voiceA>+<voiceB>.recite-<voiceA-rap>+<voiceB-rap>`, so
+a sectioned take never replaces a sung one. `--swallow` applies to the singing
+voices only. `--arrangement` is refused: each voice's log records what it sang
+in the joined take, and no single log replays both arrangements, so a take is
+brought back with `--seed`.
+
+---
+
+## Recipes by delivery
+
+Settings that have worked by ear, written as bank declarations so they can be
+rebuilt from nothing. A recipe for a different delivery is a copy of the bank
+folder with its own `bank.json`, registered under its own name, never an edit
+to the bank the copy came from.
+
+**Long, held words** (slow songs, sung lines in dance music). Both levels
+`fitted`, `never_split`. Two voices in turns, the second swallowing a little
+faster: `--swallow 2.6 <voiceB>=2.05`, with `--language en` for a song sung
+in English. A mimicry around 0.5 sounded right here: whole, well-chosen words
+matter more than the number.
+
+```json
+{"levels": {"conservative": {"strategy": "fitted", "overrides": {"reading_speed": 1.0}},
+            "wild":         {"strategy": "fitted", "overrides": {"reading_speed": 1.0}}},
+ "never_split": true, "shift_cap_semitones": 6.0}
+```
+
+**Rap and fast dance vocals.** Both levels `shuffled`, `never_split`, a shift
+cap of 12 so a high, quick line stays high instead of folding down an octave,
+and no `--swallow`: the words are meant to come fast, not drawn out.
+
+```json
+{"levels": {"conservative": {"strategy": "shuffled", "overrides": {"reading_speed": 1.2}},
+            "wild":         {"strategy": "shuffled", "overrides": {"reading_speed": 1.4}}},
+ "never_split": true, "shift_cap_semitones": 12.0}
+```
+
+Pick the pace from how fast the original delivers, which the analysis shows as
+notes a second over the vocal:
+
+| original | `reading_speed` conservative / wild |
+|---|---|
+| about 3 to 4 a second, laid back | 1.0 / 1.15 |
+| about 4 a second | 1.2 / 1.4 |
+| 5 or more a second | matched to the rapper: the bank's own syllables a second times `reading_speed` should come to about 5.5 / 6.3 |
+
+The last row is set per bank, since banks are recorded at different paces: a
+bank that speaks 4 syllables a second takes 1.38 / 1.57, and one that speaks
+2.75 takes 2.0 on both levels, since 2.0 is as far as it was taken. Both
+voices of a duet are matched separately.
+
+**A song that does both** takes the first recipe in `--voices` and the second
+in `--recite-voices`, as in the section above.
 
 ---
 
