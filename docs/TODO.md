@@ -297,6 +297,28 @@ never see. Resolve it on a real vocal.
   Not scheduled. Written down because the reasoning is the useful part: the
   cost is generating data that does not exist yet, not drawing it.
 
+- **A bank's own words with an English accent.** Tried once and parked.
+
+  The idea: have an English speech model say a Finnish bank's words, so an
+  English song is sung in that accent, which may be funny exactly because it
+  is wrong. One attempt cloned the voice from about ten seconds of the bank's
+  own clips and had the English model say every word and phrase in three
+  takes. Eleven of 39 takes were thrown out by the trim (stopped mid-sound, or
+  far too long), and the 28 left rendered without trouble. By ear it was "not
+  a total failure, but not good".
+
+  The likely weak point is the voice, not the accent. Short shouted words with
+  gaps between them are poor material to clone from, so what came back was
+  mostly the model's own voice. Two things worth trying, in this order: run
+  the English takes through voice conversion toward the bank's voice, the way
+  the converted copies of the sung bank were made, and failing that clone from
+  a longer continuous stretch of the same source. The takes also went in
+  unheard; a listening pass belongs before any of it is judged again.
+
+  The English model's weights in the local cache were half downloaded, and
+  loading it hung on the download without saying so. Loading the complete
+  older snapshot directly worked.
+
 - **Make vocals with the sibling audiobook project.** Partly done since this
   was written; see the end of this item.
 
