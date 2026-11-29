@@ -3,9 +3,15 @@
 Takes a song, throws away the singer, and puts a small bank of sung word clips
 back in their place, on the same notes, at the same moments.
 
-Runs entirely locally on one GPU. No cloud, no paid services, no vocal
-synthesis: the words are real recordings, and the tool only separates,
-analyses, re-pitches, re-times and mixes them.
+Runs entirely locally on one GPU. No cloud and no paid services. The pipeline
+itself never synthesises a voice: it only separates, analyses, re-pitches,
+re-times and mixes clips it is handed.
+
+Where those clips come from is the bank's business, not the pipeline's. Most
+were cut from real recordings of someone speaking. One bank is words said by a
+speech model in a separate project and handed over as finished wavs, which
+arrive already at a whole ladder of pitches. Both kinds are read the same way,
+and nothing downstream can tell them apart.
 
 **Web player:** published from `web/` by `.github/workflows/deploy.yml`. Sign in with Google to
 play what has already been rendered; the administrator account also grants and
@@ -164,6 +170,11 @@ about the pipeline is specific to these particular words, `WORD_SPELLING` and
 `WORD_SYLLABLES` in `config.py` define the vocabulary, and any set of short
 sung clips will work.
 
+If you have no recordings at all, the same runbook has a second route: have a
+speech engine say the words somewhere else and bring the wavs in. That costs
+nothing but time and gives every word at every pitch, and it sounds like a
+machine reading a list, because it is.
+
 ## The word bank
 
 A bank is a folder of short sung clips plus an index describing each one. The
@@ -217,7 +228,7 @@ payoff rather than becoming the texture. In the example vocabulary that is
 ## Status
 
 All four build stages are done: separation and mode detection, melody and timing
-extraction, word mapping, and formant-corrected pitch shifting. 900 tests.
+extraction, word mapping, and formant-corrected pitch shifting. 955 tests.
 
 The HTTP edge and the Angular front end are built and carry their own suites.
 Neither is deployed: that needs a Google client id and somewhere to host static

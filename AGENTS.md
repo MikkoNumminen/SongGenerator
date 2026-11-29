@@ -1,9 +1,12 @@
 ﻿# Working on SongGenerator
 
 Replaces a song's vocals with short sung word clips, timed and pitched to the
-original melody. Everything runs locally on one GPU. No cloud, no paid services,
-no vocal synthesis. The words are real recordings and the tool only separates,
-analyses, re-pitches, re-times and mixes them.
+original melody. Everything runs locally on one GPU. No cloud, no paid services.
+The pipeline never synthesises a voice itself: it separates, analyses,
+re-pitches, re-times and mixes clips it is handed. Most banks were cut from real
+recordings; one holds words said by a speech model in a separate project, which
+arrive as finished wavs through `tts_bank.py`. Neither the mapper nor the
+renderer knows which kind it is holding.
 
 ## Run things this way
 
