@@ -5,13 +5,15 @@ parses is load-bearing: a name that fails to parse is silently ignored, which
 looks identical to "I decided to skip that one".
 """
 
+import json
+
 import numpy as np
 import pytest
 
 from song_generator import config
 from song_generator.build_bank import (
-    LabelError, parse_name, parse_phrase, read_labels, scan_folder,
-    syllable_boundaries,
+    PITCH_SIDECAR, LabelError, load_pitch_sidecar, parse_name, parse_phrase,
+    read_labels, scan_folder, syllable_boundaries,
 )
 
 
@@ -320,3 +322,47 @@ class TestLabelVariantIsConfined:
             "both rows must reduce to the same variant, so the collision "
             "counter downstream can see that they clash"
         )
+
+
+class TestStatedPitches:
+    """A pitch sidecar lets a generator state what it already knows exactly.
+
+    Measuring is right for a recording, where nobody knows the pitch until
+    the tracker says so. It is wrong for a clip built by transposing another
+    one, where the pitch is arithmetic and measuring only adds noise.
+    """
+
+    def _sidecar(self, tmp_path, payload):
+        (tmp_path / PITCH_SIDECAR).write_text(json.dumps(payload),
+                                              encoding="utf-8")
+        return tmp_path
+
+    def test_no_sidecar_means_measure_everything(self, tmp_path):
+        assert load_pitch_sidecar(tmp_path) == {}
+
+    def test_a_stated_pitch_is_read_back(self, tmp_path):
+        self._sidecar(tmp_path, {"clips": {
+            "bravo_053basic.wav": {"midi": 53.4,
+                                   "syllable_midi": [53.0, None]}}})
+        loaded = load_pitch_sidecar(tmp_path)
+        assert loaded["bravo_053basic.wav"]["midi"] == pytest.approx(53.4)
+        assert loaded["bravo_053basic.wav"]["syllable_midi"] == [53.0, None]
+
+    def test_a_syllable_list_is_optional(self, tmp_path):
+        self._sidecar(tmp_path, {"clips": {"bravo_1.wav": {"midi": 53.4}}})
+        assert load_pitch_sidecar(tmp_path)["bravo_1.wav"]["syllable_midi"] is None
+
+    @pytest.mark.parametrize("midi", [None, "53.4", float("nan"), float("inf")])
+    def test_an_unusable_pitch_is_dropped_rather_than_trusted(self, tmp_path, midi):
+        """Dropped, not raised: measuring is always available as the answer,
+        so a bad sidecar must cost a warning rather than the whole build."""
+        self._sidecar(tmp_path, {"clips": {"bravo_1.wav": {"midi": midi}}})
+        assert load_pitch_sidecar(tmp_path) == {}
+
+    def test_a_corrupt_sidecar_is_ignored(self, tmp_path):
+        (tmp_path / PITCH_SIDECAR).write_text("{not json", encoding="utf-8")
+        assert load_pitch_sidecar(tmp_path) == {}
+
+    def test_a_sidecar_with_no_clips_is_ignored(self, tmp_path):
+        self._sidecar(tmp_path, {"format": "song-generator-pitch/1"})
+        assert load_pitch_sidecar(tmp_path) == {}

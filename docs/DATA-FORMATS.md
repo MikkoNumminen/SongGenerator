@@ -466,6 +466,105 @@ every clip on disk.
 
 ---
 
+## `roots.json` (read, not written)
+
+The one format this project reads but does not produce. A speech engine needs
+a dependency stack this repo deliberately does not carry, so synthesized takes
+are rendered elsewhere and arrive as a directory of wavs plus this index.
+`tts_bank` reads it; nothing else in the pipeline knows it exists.
+
+```jsonc
+{
+  "format": "<producer>-word-bank/1",
+  "sample_rate": 24000,
+  "roots": [
+    {
+      "file": "fi/roots/nolla_basic.wav",
+      "language": "fi",
+      "word": "nolla",
+      "expression": "basic",
+      "text": "Nolla.",
+      "take": 0,
+      "takes_rolled": 4,
+      "duration_s": 0.76,
+      "peak_dbfs": -15.7,
+      "lufs": -34.7,
+      "transcript": "nolla.",
+      "verified": true,
+      "carrier": false,
+      "word_span_s": null,
+      "params": {"exaggeration": 0.5, "cfg_weight": 0.3,
+                 "temperature": 0.5, "repetition_penalty": 1.5}
+    }
+  ]
+}
+```
+
+`format` is checked and an unknown value is refused rather than guessed at.
+
+`word` must already be in `WORD_SYLLABLES`, or the clip names built from it
+will not parse and the bank comes out empty. `expression` becomes part of a
+filename, so it may only hold plain unaccented letters and digits.
+
+`sample_rate` is informational. The wavs are read through `audio_io.read_wav`,
+which resamples anything that disagrees with `SAMPLE_RATE`, so a 24 kHz source
+needs no special handling. It does not gain bandwidth by being resampled: a
+clip synthesized at 24 kHz holds nothing above 12 kHz whatever container it
+later sits in.
+
+`params` records what produced the take and is kept for reading, not for
+replaying. The engine has no seed, so the same parameters do not reproduce the
+same audio, and the wav is the only artifact that matters.
+
+`verified` is whether a transcript check confirmed the clip says its own word.
+`transcript` is what was heard. A take that failed the check is not listed at
+all, so every entry is a keeper.
+
+`carrier` says whether the clip was spoken on its own or cut out of a whole
+sentence. A word alone carries almost no expression, so most takes are
+rendered inside a sentence written for that expression and cut back out by
+their word timings; `text` is then the sentence and `word_span_s` is where in
+it the word was found. Both kinds can sit in one bank, because a sentence that
+keeps losing its word falls back to the word alone. Nothing on this side
+treats them differently: a clip is a clip.
+
+---
+
+## `<bank>/candidates/pitch.json`
+
+Written by `tts_bank`, read by `build_bank`. It states the pitch of a clip
+whose pitch is known exactly, so the indexer does not have to estimate it.
+
+```jsonc
+{
+  "format": "song-generator-pitch/1",
+  "clips": {
+    "nolla_053basic.wav": {
+      "midi": 53.41,
+      "syllable_midi": [53.2, 53.6]
+    }
+  }
+}
+```
+
+Only clips built by transposing another clip belong here. Their pitch is the
+original's plus a whole number of semitones, which is arithmetic rather than an
+observation, and measuring it instead adds the pitch tracker's own error: the
+first build of the synthesized banks put 208 of 1200 clips more than a semitone
+from where they belonged, the worst by 19.
+
+`midi` is the clip's pitch, fractional. It is not the number in the filename:
+that one is rounded so a directory listing sorts by pitch.
+
+`syllable_midi` is optional and must hold one entry per syllable of the word,
+counted the way `WORD_SYLLABLES` counts it. A list of the wrong length is
+reported and the clip is measured instead, because a misaligned list would
+send every per-syllable shift to the wrong syllable.
+
+A clip absent from `clips` is measured as usual, which is every clip cut from
+a real recording. A missing, unreadable or malformed file costs a warning and
+nothing else: measuring is always available as the answer.
+
 ## `input/SOURCES.md`
 
 Where each song came from. Appended to by `fetch.py` on every successful

@@ -360,6 +360,58 @@ def measure(clip: np.ndarray, sr: int, device: str | None) -> tuple[float, float
     return midi, mono.shape[0] / sr
 
 
+PITCH_SIDECAR = "pitch.json"
+
+
+def load_pitch_sidecar(folder: Path) -> dict[str, dict]:
+    """Pitches a generator already knows exactly, keyed by clip filename.
+
+    Measuring a clip is an observation and carries an observation's error.
+    A clip transposed from another by an exact number of semitones is not an
+    observation: its pitch is the original's plus the shift, and re-deriving
+    it from the audio only adds the tracker's noise on top.
+
+    That noise is not small here. Only frames whose periodicity clears
+    `VOICED_PERIODICITY_MIN` are counted, and how many clear it depends on
+    the register the clip sits in: one synthesized word came back voiced on
+    15% of its frames at the bottom of its ladder and 76% at the top. A
+    different set of frames means a different median, so the same word,
+    transposed across 24 known semitones, measured as a span of 20.
+
+    So a generator that knows the exact figure states it here and it is used
+    verbatim. Every clip not listed is measured from its audio as before,
+    which is every clip cut from a real recording, where nobody knows the
+    pitch in advance and measuring is the only way to find out.
+
+    Unreadable or malformed sidecars are reported and ignored rather than
+    raised: measuring is always available as the answer.
+    """
+    path = folder / PITCH_SIDECAR
+    if not path.is_file():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"  warning: ignoring {path}: {exc}")
+        return {}
+
+    out: dict[str, dict] = {}
+    for name, entry in (raw.get("clips") or {}).items():
+        midi = entry.get("midi") if isinstance(entry, dict) else None
+        if not isinstance(midi, (int, float)) or not np.isfinite(midi):
+            print(f"  warning: {path} has no usable pitch for {name}, "
+                  f"measuring it instead")
+            continue
+        syllables = entry.get("syllable_midi")
+        out[name] = {
+            "midi": float(midi),
+            "syllable_midi": syllables if isinstance(syllables, list) else None,
+        }
+    if out:
+        print(f"  pitches   {len(out)} stated in {path}")
+    return out
+
+
 def syllable_pitches(clip: np.ndarray, sr: int, bounds: list[float],
                      device: str | None) -> list[float | None]:
     """Median pitch of each syllable, so stage 4 can shift them independently.
@@ -511,6 +563,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
+    pitch_hints = load_pitch_sidecar(args.candidates)
+    stated_clips = 0
+
     args.out.mkdir(parents=True, exist_ok=True)
     out_dir = args.out.resolve()
     seen: dict[str, int] = {}
@@ -541,10 +596,29 @@ def main(argv: list[str] | None = None) -> int:
             return 2
 
         audio_io.write_wav(target, clip)
-        midi, dur = measure(clip, config.SAMPLE_RATE, device)
+        stated = pitch_hints.get(source.get("source_clip", ""))
+        if stated is None:
+            midi, dur = measure(clip, config.SAMPLE_RATE, device)
+        else:
+            midi = stated["midi"]
+            dur = clip.shape[1] / config.SAMPLE_RATE
+            stated_clips += 1
         per_word = [syllables_of(w) for w in words]
         n_syl = sum(per_word) or len(words)
         bounds = syllable_boundaries(clip, config.SAMPLE_RATE, n_syl)
+
+        syllable_midi = stated["syllable_midi"] if stated else None
+        if syllable_midi is not None and len(syllable_midi) != n_syl:
+            # The sidecar disagrees with the vocabulary about how many
+            # syllables this word has. Whichever is wrong, a list of the wrong
+            # length would misalign every per-syllable shift, so drop back to
+            # measuring and say that it happened.
+            print(f"  warning: {name} has {n_syl} syllables but its stated "
+                  f"pitch lists {len(syllable_midi)}; measuring instead")
+            syllable_midi = None
+        if syllable_midi is None:
+            syllable_midi = syllable_pitches(clip, config.SAMPLE_RATE, bounds,
+                                             device)
 
         # Which syllable index each word starts at, so a phrase can be laid
         # across the melody with its word joins landing on note onsets.
@@ -564,7 +638,7 @@ def main(argv: list[str] | None = None) -> int:
             "word_syllables": per_word,
             "word_start_syllable": starts,
             "syllable_bounds_s": bounds,
-            "syllable_midi": syllable_pitches(clip, config.SAMPLE_RATE, bounds, device),
+            "syllable_midi": syllable_midi,
         }
         note = bank[name]["note"] or "?"
         print(f"  {name:<28} {dur * 1000:5.0f}ms  {note:<5} {n_syl} syl "
@@ -599,6 +673,9 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"\n  bank      {words_json}")
     print(f"  {len(bank)} clips, {sum(by_word.values())} word instances")
+    if stated_clips:
+        print(f"  {stated_clips} pitch(es) taken from {PITCH_SIDECAR}, "
+              f"the rest measured")
     print("  words:  " + ", ".join(f"{w}: {n}" for w, n in sorted(by_word.items())))
     print("  units:  " + ", ".join(f"{s} syl: {n}" for s, n in sorted(by_length.items())))
     odd = [s for s in by_length if s % 2]

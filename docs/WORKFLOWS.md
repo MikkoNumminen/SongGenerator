@@ -1204,6 +1204,102 @@ takes at the same pitch as everything else change nothing.
 
 ---
 
+## Add a bank of synthesized words
+
+The ordinary way to get a word into a bank is to find somebody saying it and
+cut the clip out. A speech engine is the other way, and it changes the economics
+of the point directly above: pitch spread stops being something you hunt for and
+becomes something you generate.
+
+The engine itself lives in another project, because it needs a model stack this
+one deliberately does not depend on. That side renders one take per word per
+expression and writes a `roots.json` beside the wavs (see
+[DATA-FORMATS.md](DATA-FORMATS.md)). This side takes it from there.
+
+```powershell
+.\.venv\Scripts\python.exe -m song_generator.tts_bank `
+    --roots <synthesis output>\word_bank --out <bank prefix>
+
+.\.venv\Scripts\python.exe -m song_generator.build_bank `
+    --candidates <bank prefix>_fi\candidates --out <bank prefix>_fi
+```
+
+`tts_bank` appends the language to `--out`, so one run writes `<bank prefix>_fi`
+and `<bank prefix>_en` from one manifest. Each root becomes
+`TTS_LADDER_SEMITONES` worth of chromatic rungs either side of its own measured
+pitch, named `<word>_<midi><expression>.wav`. Then `build_bank` indexes them
+exactly as it indexes hand-named clips, with one exception it is told about:
+the pitches.
+
+`tts_bank` writes a `pitch.json` beside the clips stating each one's exact
+pitch, and `build_bank` uses it instead of measuring. A rung is its root moved
+by a whole number of semitones, so its pitch is arithmetic rather than an
+observation, and measuring it only adds the tracker's noise. That noise is not
+academic: only frames above `VOICED_PERIODICITY_MIN` count toward a clip's
+median, and how many clear that gate depends on the register. One word came
+back voiced on 15% of its frames at the bottom of its ladder and 76% at the
+top, and the first build of these banks put 208 of 1200 clips more than a
+semitone from where they belong, the worst by 19 semitones. A wrong pitch in
+`words.json` does not sound like noise. It sounds like the word landing on the
+wrong note, because the renderer shifts from the pitch the index claims.
+
+The root's own pitch is still measured, and measured more carefully than a
+single reading: `TTS_ROOT_PROBE_SHIFTS` names the registers to measure it in,
+and the median of those answers is the one the whole ladder inherits.
+
+Two things to set up first, both in `vocabulary_local.py`:
+
+- Every synthesized word needs a `WORD_SYLLABLES` entry. Without one
+  `parse_phrase` cannot read the filename, the clip is ignored, and the bank
+  comes out empty with no error. Run `config.validate_vocabulary()` afterwards:
+  the vocabulary is one flat namespace shared by every bank, so a new word can
+  change how an existing clip's name parses.
+- Add the banks to `BANKS` to select them with `--bank`, or point `--words-dir`
+  at the directory and skip the table.
+
+`tts_bank` refuses to write into a directory that already holds clips, and into
+anything named in `BANKS`. A generated clip and a hand-named one are
+indistinguishable once they are in a folder, and only one of them can be made
+again.
+
+### What the ladder buys, measured
+
+One song, both playfulness levels, at full mimicry, sung once from a bank of
+recordings and once from a synthesized ladder:
+
+| | Recorded bank | Synthesized ladder |
+|---|---|---|
+| Median shift asked for | 8.5 / 8.4 st | 2.5 / 2.8 st |
+| Syllables octave-folded | 16% / 14% | 2% / 8% |
+| Mimicry ceiling | 0.90 / 0.91 | 0.99 / 0.97 |
+
+Every run draws a new arrangement, so these are one run each rather than an
+average. The direction is not subtle, though, and it is the direction the
+ladder was built for: a target note usually has a take within half a step of
+it, so there is little left to shift and almost nothing to fold.
+
+### What a synthesized bank cannot do
+
+**It has less bandwidth than a recording.** The engine used here runs at
+24 kHz, so nothing in a clip lives above 12 kHz whatever rate it is resampled
+to. Against clips cut from a 44.1 kHz recording it sounds duller, and
+transposing up makes that more obvious rather than less.
+
+**The expression labels are weaker evidence than they look.** They record what
+the engine was asked for, not what it did. Measured over 22 takes of two Finnish
+words across 12 requested expressions, the loudness spread within one word was
+17.0 dB for one and 5.1 dB for the other, and in neither case did it order by
+the intensity requested. Treat an expression name as a variant label that
+happened to be produced under certain settings; if you need a bank that is
+genuinely loud and genuinely quiet, measure the clips and pick, rather than
+trusting the name.
+
+**Nothing about a take is reproducible.** The engine has no seed, so the same
+request twice gives different audio. The wavs are the artifact; the settings
+that made them are a note, not a recipe.
+
+---
+
 ## Re-cut the bank from cleaner stems
 
 The clips were cut from Demucs stems, so whatever instrumental residue Demucs
