@@ -824,6 +824,18 @@ to be abandoned for exactly this.
 | words whole, in the recorded order | `sequence` | deterministic, so both levels render the same file |
 | words whole, varied | `shuffled` + `never_split` | order only; nothing follows the tune's rhythm |
 | the tune's rhythm followed | `arranged` | clips are stretched to their notes, and past about 0.6 a word stops sounding like the word |
+| words whole, chosen by the tune | `fitted` + `never_split` | words are drawn out to fill long notes, up to `FIT_LENGTH_RANGE`, and a word longer than its notes sings over the next ones |
+
+`fitted` starts every word on one of the original's notes and never plays it
+shorter than it was recorded. Which word goes there is decided by how it would
+sound: its natural length against the time until the singer's next note, and
+its own recorded melody, moved once to the first note, against the notes it
+covers. A whole clip keeps its own contour, so the word that wins is the one
+whose melody rises and falls where the singer's does. Repetition is charged
+over the whole take (the level's `repeat_penalty` and `unused_bonus`) and over
+the last few words (`FIT_RECENT_PENALTY`), since fit alone picks the same word
+every time a figure comes round. Against one song with a reciting bank it took
+mimicry from 0.90 to 0.96 at the conservative level with no word cut short.
 
 `never_split` is not optional for spoken or generated material. Half a spoken
 word is a different sound, not a shorter one.

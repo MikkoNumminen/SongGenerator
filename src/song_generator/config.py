@@ -813,6 +813,55 @@ PLAY_LOG_DIR = "arrangements"
 # starts on the next note.
 RECITE_WORD_GAP_S = 0.06
 
+# The "fitted" strategy: whole words, each one chosen for how it would sound
+# where the original singer sings next. See mapping.plan_fitted.
+#
+# Reciting keeps every word whole but takes them in an order fixed by the bank
+# or the seed, so the same run of words comes round again and the melody only
+# lends them pitch. The arranged planner chooses by fit but cuts each clip to
+# its slots. Fitted takes the choosing from one and the whole words from the
+# other: every word starts on one of the original's notes, and the word picked
+# for it is the one whose own recorded melody and length come closest to what
+# the singer does from that note on.
+#
+# How long a fitted word may sound, as a share of its natural length. The
+# lower bound is 1.0 on purpose: a word said faster than it was recorded reads
+# as clipped long before it is actually cut (83 per cent of natural length was
+# heard as chopped), so a word that needs more time than the singer gave it
+# takes that time and sings over the notes after it instead. The upper bound
+# is how far a word may be drawn out to fill a long note, inside what the
+# stretch engine delivers (TIME_STRETCH_RANGE).
+FIT_LENGTH_RANGE = (1.0, 1.7)
+# What each kind of mismatch costs when choosing the next word. The scale is
+# the same as the arranged planner's: a duration twice the time the singer
+# gave costs log(2), about 0.7, times FIT_DURATION_WEIGHT.
+#
+#   FIT_DURATION_WEIGHT  how far the word's natural length is from the time
+#                        until the singer's next note, as |log(ratio)|.
+#   FIT_PITCH_WEIGHT     how far, in octaves, the pitch heard on each note is
+#                        from the note sung there, averaged over the word's
+#                        notes. A never_split clip moves by one shift from its
+#                        first note, so this measures whether the clip's own
+#                        recorded contour follows the singer's; a word whose
+#                        melody rises where the singer's rises wins. A fold
+#                        counts as the octave it really is.
+#   FIT_NOTE_WEIGHT      per syllable the word has beyond the notes left in
+#                        the phrase. A four-syllable word on a two-note phrase
+#                        end runs over into the next line.
+#   FIT_UNPITCHED_SEMITONES  the error charged for a clip with no measured
+#                        pitch, which cannot follow anything.
+FIT_DURATION_WEIGHT = 1.0
+FIT_PITCH_WEIGHT = 1.5
+FIT_NOTE_WEIGHT = 0.35
+FIT_UNPITCHED_SEMITONES = 6.0
+# Choosing by fit alone finds one best word for a recurring figure and sings it
+# every time the figure comes round, which is the repetition this strategy was
+# written to escape. The level's repeat_penalty, unused_bonus and tie_band
+# work on the whole take; this works on what was just heard. A label among the
+# last FIT_RECENT_WINDOW placements costs FIT_RECENT_PENALTY more.
+FIT_RECENT_WINDOW = 4
+FIT_RECENT_PENALTY = 0.6
+
 
 # ---------------------------------------------------------------------------
 # STAGE 4 -- PITCH SHIFTING                    (built in commit 4)
