@@ -18,7 +18,7 @@ recordings, as a file in the bank directory:
       "never_split": true
     }
 
-Three strategies exist:
+Four strategies exist:
 
   arranged   the planner chooses units by role, fit and variety, from a seed,
              redrawn until every required word is covered. What every bank
@@ -29,6 +29,10 @@ Three strategies exist:
   shuffled   the same reciting, in an order drawn from the seed. Nothing is
              cut, stretched or syllabified, because the placement is the
              reciting one; only the running order changes.
+  fitted     whole words, each starting on one of the melody's notes and
+             chosen for how its own recorded melody and length match what
+             the singer does from there. Never shortened below natural
+             length. See mapping.plan_fitted.
 
 "overrides" sit on top of the level's parameters from PLAY_LEVELS, so a bank
 can lean a level without redefining it. Only the knobs the level itself
@@ -67,7 +71,10 @@ from . import config
 # deterministic: a bank declaring it for both levels wrote two identical files.
 # Shuffling the order varies the take while leaving every clip exactly as it
 # was recorded, at its own length.
-STRATEGIES = ("arranged", "sequence", "shuffled")
+# "fitted" keeps shuffled's promise that no word is cut short and gives back
+# what reciting gave up: the word is chosen for the melody it lands on, and
+# starts where a note starts, rather than coming round in a fixed order.
+STRATEGIES = ("arranged", "sequence", "shuffled", "fitted")
 
 SETTINGS_FILE = "bank.json"
 

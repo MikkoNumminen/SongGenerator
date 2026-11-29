@@ -648,7 +648,7 @@ def build(slots, units: list[Unit], level: str, seed: int,
     voice with one short turn spend every draw and relax every preference.
     """
     from . import banks
-    from .mapping import plan_sequence, plan_words
+    from .mapping import plan_fitted, plan_sequence, plan_words
 
     if not units:
         raise ArrangementError(
@@ -688,6 +688,23 @@ def build(slots, units: list[Unit], level: str, seed: int,
                              split=not banks.never_split(bank_dir),
                              keep_order=strategy == "shuffled")
         return (_stamp_cap(plan, bank_dir),
+                describe(plan, song, bank, level, seed), 1)
+
+    if strategy == "fitted" and bank_dir is not None:
+        # Whole words chosen by fit. Like reciting there is nothing to
+        # redraw: no clip is cut, so coverage cannot be bought by cutting,
+        # and the take is the one plan. The draw is seeded per level for the
+        # reason shuffled's is: one seed reaches both levels.
+        params = level_params(level)
+        params.update(banks.overrides_for(bank_dir, level))
+        cap = banks.shift_cap(bank_dir)
+        plan = plan_fitted(slots, units, random.Random(f"{seed}:{level}"),
+                           play=params,
+                           reading_speed=float(params.get("reading_speed", 1.0)),
+                           split=not banks.never_split(bank_dir),
+                           shift_cap=cap)
+        shape_voice(plan, bank_dir)
+        return (_stamp_cap(plan, bank_dir, cap),
                 describe(plan, song, bank, level, seed), 1)
 
     whole = banks.never_split(bank_dir)
@@ -865,11 +882,17 @@ def realise(arrangement: Arrangement, slots, units: list[Unit],
     and cutting them to their slots.
     """
     from . import banks
-    from .mapping import Placement, recite
+    from .mapping import Placement, recite, sing_fitted
 
     whole = banks.never_split(bank_dir)
     recited = False
+    fitted = (bank_dir is not None
+              and banks.strategy_for(bank_dir, arrangement.level) == "fitted")
     speed = 1.0
+    if fitted:
+        speed = banks.deliverable_speed(
+            banks.overrides_for(bank_dir, arrangement.level)
+            .get("reading_speed", 1.0))
     # Both reciting strategies replay by reciting. "shuffled" differs from
     # "sequence" only in the order the units were drawn in, and the log
     # already names them in that order, so replay has nothing to re-draw.
@@ -904,7 +927,7 @@ def realise(arrangement: Arrangement, slots, units: list[Unit],
         pool = pool + slice_words(units)
     by_word = index_by_word(pool)
 
-    if recited:
+    if recited or fitted:
         # A recitation keeps the delivery's own rhythm: each word follows the
         # last by RECITE_WORD_GAP_S rather than waiting for the next note. So
         # the time in the file is not any slot's onset, and rebuilding a line
@@ -932,8 +955,16 @@ def realise(arrangement: Arrangement, slots, units: list[Unit],
                     f"those words{slices}")
             chosen.append(unit)
 
-        plan = recite(slots, lambda k: chosen[k] if k < len(chosen) else None,
-                      speed, split=not whole)
+        # A fitted take lands each word on a note, but which note follows
+        # from where the word before it stopped sounding, so it is rebuilt by
+        # its own placement rule over the named words, the same way.
+        if fitted:
+            plan = sing_fitted(
+                slots, lambda _f, _i, k: chosen[k] if k < len(chosen) else None,
+                speed, split=not whole)
+        else:
+            plan = recite(slots, lambda k: chosen[k] if k < len(chosen) else None,
+                          speed, split=not whole)
         if len(plan.placements) != len(chosen):
             # Silently dropping the tail would hand back a shorter song that
             # still claimed to be this arrangement.
@@ -941,6 +972,9 @@ def realise(arrangement: Arrangement, slots, units: list[Unit],
                 f"this song has room for {len(plan.placements)} of the "
                 f"{len(chosen)} lines in this arrangement. It was written for "
                 "a different song, or the analysis has changed.")
+        if fitted:
+            shape_voice(plan, bank_dir)
+            return _stamp_cap(plan, bank_dir)
         return plan
 
     plan = Plan(slots_total=len(slots))

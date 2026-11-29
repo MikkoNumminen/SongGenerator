@@ -1217,6 +1217,199 @@ def recite(slots: list[Slot], next_unit: Callable[[int], Unit | None],
     return plan
 
 
+def fit_span(flat: list[Slot], i: int, unit: Unit,
+             speed: float = 1.0) -> tuple[list[Slot], float, float]:
+    """Where a fitted word starting on flat[i] lands, and for how long.
+
+    Returns the notes it lands on (one per syllable, never past the end of
+    the phrase), the time the singer gives it (until the note after those,
+    or the end of the last one at a phrase end), and the time it will
+    actually sound: that, held within FIT_LENGTH_RANGE of its natural
+    length at this speed. The floor is the natural length, so the word is
+    never shortened; a word that needs longer simply takes it.
+    """
+    first = flat[i]
+    n = max(1, unit.syllables)
+    landing: list[Slot] = []
+    j = i
+    while j < len(flat) and flat[j].phrase == first.phrase and len(landing) < n:
+        landing.append(flat[j])
+        j += 1
+    if j < len(flat) and flat[j].phrase == first.phrase:
+        end = flat[j].onset_s
+    else:
+        end = landing[-1].offset_s
+    given = max(end - first.onset_s, 1e-3)
+
+    recorded = max(unit.duration_s, 1e-3)
+    natural = recorded / speed
+    lo, hi = config.FIT_LENGTH_RANGE
+    target = min(max(given, natural * lo), natural * hi)
+    # The engine's own range is measured against the recording, not against
+    # the pace: a bank read at 0.8 starts 1.25x long, and a target past
+    # what the renderer will stretch to would sound shorter than the cursor
+    # believes, which is harmless, or longer, which is not.
+    stretch_lo, stretch_hi = config.TIME_STRETCH_RANGE
+    target = min(max(target, recorded * stretch_lo), recorded * stretch_hi)
+    return landing, given, target
+
+
+def heard_error(unit: Unit, landing: list[Slot], split: bool,
+                shift_cap: float | None = None) -> float:
+    """Mean distance in semitones between what is sung on each note and what
+    this unit would sound there, after the shift the renderer will apply.
+
+    A whole clip moves by one shift, from its first note, exactly as
+    build_segments moves it, so its recorded contour is what is heard across
+    the rest: this is how a word sung the way the singer sang it is told
+    from one that merely starts on the right note. A split clip is moved per
+    syllable, so only folding leaves an error.
+    """
+    from .pitchshift import fold_shift
+
+    if unit.midi is None or not landing:
+        return config.FIT_UNPITCHED_SEMITONES
+    errors = []
+    if not split:
+        shift = fold_shift(landing[0].midi - unit.midi, shift_cap)
+        for k, slot in enumerate(landing):
+            source = unit.source_midi(k)
+            if source is None:
+                continue
+            errors.append(abs(slot.midi - (source + shift)))
+    else:
+        for k, slot in enumerate(landing):
+            source = unit.source_midi(k)
+            if source is None:
+                continue
+            raw = slot.midi - source
+            errors.append(abs(raw - fold_shift(raw, shift_cap)))
+    return float(np.mean(errors)) if errors else config.FIT_UNPITCHED_SEMITONES
+
+
+def sing_fitted(slots: list[Slot],
+                pick: Callable[[list[Slot], int, int], Unit | None],
+                speed: float = 1.0, split: bool = True) -> Plan:
+    """Lay whole words onto the melody, each starting on one of its notes.
+
+    The placement rule for the fitted strategy, shared by the planner and by
+    replay for the same reason recite is shared: two copies of a rule can
+    disagree. pick(flat, i, k) supplies the k-th word for the note flat[i],
+    or None to stop; plan_fitted chooses it by fit, arrange.realise hands
+    over the words a saved arrangement names.
+
+    Each word starts on a note's onset, as the singer started a syllable
+    there, and sounds for the time fit_span gives it: never less than its
+    natural length, so nothing is cut or hurried. A note the previous word is
+    still sounding over is sung over rather than landed on, so nothing
+    overlaps either.
+    """
+    plan = Plan(slots_total=len(slots))
+    flat = [slot for group in group_phrases(slots) for slot in group]
+
+    at = 0
+    cursor = float("-inf")
+    i = 0
+    while i < len(flat):
+        slot = flat[i]
+        if slot.onset_s < cursor - 1e-9:
+            plan.slots_used += 1
+            i += 1
+            continue
+        unit = pick(flat, i, at)
+        if unit is None:
+            break
+        at += 1
+        landing, given, target = fit_span(flat, i, unit, speed)
+        j = i + 1
+        while j < len(flat) and flat[j].onset_s < slot.onset_s + target - 1e-9:
+            j += 1
+        covered = flat[i:j]
+        plan.placements.append(Placement(
+            unit=unit,
+            onset_s=slot.onset_s,
+            slot_span_s=given,
+            play_s=target,
+            n_slots=len(covered),
+            phrase=slot.phrase,
+            slots=list(landing),
+            split=split,
+            target_s=target,
+        ))
+        plan.slots_used += len(covered)
+        cursor = slot.onset_s + target
+        i = j
+    return plan
+
+
+def plan_fitted(slots: list[Slot], units: list[Unit], rng: random.Random,
+                play: dict | None = None, reading_speed: float = 1.0,
+                split: bool = True, shift_cap: float | None = None) -> Plan:
+    """Choose each word by how it would sound where the singer sings next.
+
+    For every note a word could start on, each unit in the bank is scored on
+    three things: how close its natural length is to the time the singer
+    gives it, how closely its own recorded melody, moved once to the first
+    note, follows the notes it would cover, and whether it has more syllables
+    than the phrase has notes left. Repetition is charged on top: the level's
+    repeat_penalty and unused_bonus over the whole take, and
+    FIT_RECENT_PENALTY for anything heard in the last FIT_RECENT_WINDOW
+    words, since fit alone sings the same best word every time a figure
+    recurs. The pick is drawn from everything within the level's tie_band of
+    the best, so the two levels and two seeds differ.
+
+    Words are never cut: see sing_fitted for where they land and fit_span
+    for how long they sound.
+    """
+    from .banks import deliverable_speed
+
+    pool = [u for u in units if u.duration_s > 0]
+    if not pool:
+        return Plan(slots_total=len(slots))
+    speed = deliverable_speed(reading_speed)
+    play = play or {}
+    band = float(play.get("tie_band", 0.35))
+    repeat = float(play.get("repeat_penalty", 0.0))
+    unused = float(play.get("unused_bonus", 0.0))
+    used: dict[str, int] = {}
+    recent: list[str] = []
+    last: list[str | None] = [None]
+
+    def said(u: Unit) -> str:
+        # What a listener hears as the same thing again: the words, across
+        # takes. A bank cut with build_bank --raw calls every word "raw", so
+        # its labels name only a word count, and charging by them made every
+        # two-word clip a repeat of every other. There the clip is the thing.
+        return u.name if set(u.words) <= {"raw"} else u.label
+
+    def cost(u: Unit, flat: list[Slot], i: int) -> float:
+        landing, given, _ = fit_span(flat, i, u, speed)
+        natural = max(u.duration_s, 1e-3) / speed
+        c = config.FIT_DURATION_WEIGHT * abs(np.log(natural / given))
+        c += (config.FIT_PITCH_WEIGHT
+              * heard_error(u, landing, split, shift_cap) / 12.0)
+        c += config.FIT_NOTE_WEIGHT * max(0, u.syllables - len(landing))
+        seen = used.get(said(u), 0)
+        c += repeat * np.log1p(seen) if seen else -unused
+        if said(u) in recent:
+            c += config.FIT_RECENT_PENALTY
+        return float(c)
+
+    def pick(flat: list[Slot], i: int, _k: int) -> Unit:
+        candidates = [u for u in pool if u.name != last[0]] or pool
+        scored = sorted((cost(u, flat, i), n, u) for n, u in enumerate(candidates))
+        best = scored[0][0]
+        top = [u for c, _, u in scored if c <= best + band] or [scored[0][2]]
+        unit = rng.choice(top)
+        used[said(unit)] = used.get(said(unit), 0) + 1
+        recent.append(said(unit))
+        del recent[:-max(1, int(config.FIT_RECENT_WINDOW))]
+        last[0] = unit.name
+        return unit
+
+    return sing_fitted(slots, pick, speed, split=split)
+
+
 # ---------------------------------------------------------------------------
 # Render and mix
 # ---------------------------------------------------------------------------
