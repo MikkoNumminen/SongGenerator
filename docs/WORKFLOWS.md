@@ -68,6 +68,7 @@ costs is the files.
 | `--raw-clips` | Ignore the standardised tier, sing the recordings as they are |
 | `--no-shift` | Words at their own recorded pitch |
 | `--swallow 2-4` | Fold 2-4 of the original's words into one bank syllable, for rap; see below |
+| `--language en` | The original is sung in English, so `--swallow` counts its words as English ones |
 | `--keep-original "0:24-0:30"` | Leave the original vocal in those stretches, for whistling and anything else that is not words; see below |
 | `--rows 30` | Print more of the extracted note table |
 | `--json` | Machine-readable summary |
@@ -478,6 +479,13 @@ on part of one. `RAP_WORD_SYLLABLES` (2.5 in `config.py`) is an estimate for
 Finnish rap, not a measurement. The run report prints the notes-per-syllable
 figure each voice actually used, so it can be checked against the ear rather
 than the word count typed on the command line.
+
+That figure is the one place the language of the original matters. English
+words are about half as long, so an English song read with the Finnish figure
+gave each bank word four or five of its words: one rap song in English came
+back with 147 places for a word in 747 notes. Pass `--language en` for a song
+sung in English; `WORD_SYLLABLES_BY_LANGUAGE` holds the figure per language,
+and a non-default language is added to the filename (`swallow2p6-en`).
 
 **What is actually folded.** `swallow_slots` in `mapping.py` keeps the mean
 exactly, because the mean is the pace: a phrase of N notes becomes
