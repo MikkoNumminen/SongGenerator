@@ -105,6 +105,56 @@ class TestChoosing:
         assert len(set(names)) == len(units)
 
 
+class TestOnlyWhatIsHeard:
+    """--voices keeps only the words that start in a voice's own turns. A
+    fitted word dropped after planning left its whole length silent, since
+    everything after it had been laid out to follow it."""
+
+    def _long_bank(self):
+        # Long phrases, so one dropped word would cover several notes.
+        return [make_unit(["bravo", "tango", "delta"], per_word=1.2,
+                          name=f"long_{i}.wav") for i in range(4)]
+
+    def test_the_turn_is_sung_from_its_first_note(self):
+        slots = _slots()
+        turn_start = slots[10].onset_s + 0.01
+        plan = plan_fitted(slots, self._long_bank(), random.Random(2),
+                           split=False,
+                           keep=lambda p: p.onset_s >= turn_start)
+        first_in_turn = min(s.onset_s for s in slots if s.onset_s >= turn_start)
+        assert plan.placements[0].onset_s == first_in_turn
+
+    def test_nothing_dropped_is_counted_as_heard(self):
+        """Repetition is charged on what is heard. A word chosen and then
+        refused would otherwise be avoided for the rest of the take."""
+        from song_generator.mapping import sing_fitted
+        slots = _slots()
+        units = self._long_bank()
+        heard, asked = [], []
+
+        def pick(_flat, _i, _k):
+            asked.append(1)
+            return units[len(asked) % len(units)]
+
+        plan = sing_fitted(slots, pick, split=False,
+                           keep=lambda p: p.onset_s >= slots[20].onset_s,
+                           placed=heard.append)
+        assert len(asked) > len(plan.placements)  # some were refused
+        assert heard == [p.unit for p in plan.placements]
+
+    def test_build_hands_the_turns_to_the_planner(self, tmp_path):
+        _declare(tmp_path)
+        slots = _slots()
+        cut = slots[12].onset_s
+        plan = arrange.build(slots, self._long_bank(), "wild", 3, song="f",
+                             bank="f", bank_dir=tmp_path,
+                             sings=lambda p: p.onset_s >= cut)[0]
+        assert plan.placements
+        assert all(p.onset_s >= cut for p in plan.placements)
+        assert plan.placements[0].onset_s == min(
+            s.onset_s for s in slots if s.onset_s >= cut)
+
+
 class TestDeclared:
     def test_fitted_is_a_strategy_a_bank_may_declare(self, tmp_path):
         _declare(tmp_path)

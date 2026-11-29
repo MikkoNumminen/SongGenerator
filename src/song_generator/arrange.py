@@ -702,7 +702,7 @@ def build(slots, units: list[Unit], level: str, seed: int,
                            play=params,
                            reading_speed=float(params.get("reading_speed", 1.0)),
                            split=not banks.never_split(bank_dir),
-                           shift_cap=cap)
+                           shift_cap=cap, keep=sings)
         shape_voice(plan, bank_dir)
         return (_stamp_cap(plan, bank_dir, cap),
                 describe(plan, song, bank, level, seed), 1)
