@@ -101,6 +101,33 @@ never see. Resolve it on a real vocal.
 
 ## Open items
 
+- **Singing a song's own lyrics in a generated voice is not acceptable yet.**
+
+  Tried on one song with a trained voice that speaks flatly. Its lyrics were
+  spoken in the voice's dialect, two short lines a call, and every word was cut
+  back out by the recogniser. Two ways of singing them were heard:
+
+  1. `arranged` from a hand-written arrangement, words split into syllables,
+     one syllable per note. It did not sing. 69 of 160 words were cut short by
+     the next entry, the syllable bounds were guessed from speech, and a spoken
+     word left silence across the rest of the notes it was given.
+  2. Whole words, rendered outside the tool. Each word starts on the
+     original's word, only its vowels are stretched to the next word or to the
+     singer's own rest, and its pitch is the original singer's F0 an octave
+     down (WORLD, formants held). Measured 0.06 semitones off the singer and
+     the lyrics still recognisable, but by ear only roughly there.
+
+  What was heard wrong with the second: the voice loses the calm delivery,
+  because a flat speaker inherits every scoop and wobble of the singer, and
+  notes at the chord changes break instead of being sung through. The next
+  step tried was a restrained line: the original's notes held steady, joined
+  by short glides, a fraction of the singer's vibrato kept, and the clips'
+  colour evened out. It has not been judged yet.
+
+  A lyrics mode belongs in the tool rather than in scratch scripts, once the
+  sound is right: word timing from the original vocal, whole words, a melody
+  line per level, and the same output naming as every other render.
+
 - **One bank was built from candidates nobody has listened to.**
 
   141 candidates were mined into a `words_<song>_src/` directory and built
