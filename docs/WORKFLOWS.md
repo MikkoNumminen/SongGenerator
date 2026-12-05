@@ -316,6 +316,13 @@ the word-alone fallback. Leave `--whisper-device` at its default `cpu`: the
 recogniser on the GPU computes at a different precision and can move a cut by
 a few milliseconds.
 
+The recipe recites the words fitted, and a fitted word takes its tune from the
+voice's own rise and fall. A voice that speaks flatly has little of either, so
+its bank comes out dry: the words land, but nothing in them sings. For such a
+voice, judge the result by ear before building on it. If the voice speaks a
+dialect, spell its words in that dialect. The sibling project's model carries
+dialect only through the spelling of what it is given.
+
 This voice says only real words this way: no "eee" shout and no "au", which
 the Finnish model cannot say. Those stay with whichever voice already has
 them; a word one voice of `--voices` lacks is not reported as missing from
