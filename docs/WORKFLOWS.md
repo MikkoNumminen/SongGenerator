@@ -287,6 +287,42 @@ not be muffled going in.
    `words_<voice>_src/fi/roots/<word>_<preset>.wav`.
 4. `build_bank --candidates words_<voice>_src/fi/roots --out words_<voice>`.
 
+### A trained voice, the short way
+
+The script is now on that feature branch
+with a `--voice-pack <pack dir>` flag, so a voice the sibling project has
+trained (a pack with its own LoRA adapter) needs no scratch copy and no path
+edit. A new voice gets the elderly female voice's approved recipe: the same
+five words, the four calm presets only, and her approved `bank.json`.
+
+```powershell
+# in the sibling project's checkout of that branch, with its own venv
+python scripts\build_word_bank.py --voice-pack <pack dir> --language fi `
+    --words <word>,<word>,<word>,<word>,<word> `
+    --presets narrate,command,urgent,bright --takes 4 `
+    --out <this repo>\words_<voice>_src
+
+# back here
+mkdir words_<voice>_src\calm
+copy words_<voice>_src\fi\roots\*.wav words_<voice>_src\calm\
+python -m song_generator.build_bank --candidates words_<voice>_src\calm --out words_<voice>
+copy words_<first duet voice>\bank.json.approved words_<voice>\bank.json
+```
+
+Then register it in `vocabulary_local.py`, add its name to
+`.local/private-terms.txt`, and render with `--bank <voice>`. One such bank
+took about twenty minutes to synthesize, all 20 roots verified, one through
+the word-alone fallback. Leave `--whisper-device` at its default `cpu`: the
+recogniser on the GPU computes at a different precision and can move a cut by
+a few milliseconds.
+
+The recipe recites the words fitted, and a fitted word takes its tune from the
+voice's own rise and fall. A voice that speaks flatly has little of either, so
+its bank comes out dry: the words land, but nothing in them sings. For such a
+voice, judge the result by ear before building on it. If the voice speaks a
+dialect, spell its words in that dialect. The sibling project's model carries
+dialect only through the spelling of what it is given.
+
 This voice says only real words this way: no "eee" shout and no "au", which
 the Finnish model cannot say. Those stay with whichever voice already has
 them; a word one voice of `--voices` lacks is not reported as missing from
