@@ -101,6 +101,39 @@ never see. Resolve it on a real vocal.
 
 ## Open items
 
+- **Several voices singing a choir's parts together.**
+
+  A song sung by an a cappella group has no single melody. The note tracker
+  follows the loudest part, so a render puts words on that one line. Rendered
+  that way with the default bank, one such song came out unlistenable by ear,
+  and the work stopped there.
+
+  The idea parked here is a real choir:
+  - find the parts (soprano, alto, tenor and bass),
+  - give each part its own voice, or the same voice at several pitches,
+  - sing them on top of one another.
+
+  A first attempt never reached a listener:
+  - A multi-pitch transcriber (basic-pitch, ONNX) found a median of three notes
+    sounding at once on that song, at most five or six.
+  - At each moment the sounding notes were ranked high to low and dealt to
+    four parts, with parts doubling when fewer than four sound. The part
+    medians came out at MIDI 64, 60, 57 and 52.
+  - Each part was sung by a different bank's own arrangement in the
+    restrained style: whole clips, the part's line held steady per note,
+    shifted an octave down to sit in the speaking voices' range, each voice
+    with its own vibrato, detune and pan.
+
+  Before trying again, these need answers:
+  - **Part extraction.** Ranking notes per frame jumps between voices when one
+    part rests. Real voice leading needs tracking across time, and probably a
+    cleaner multi-pitch source than a separated mixture.
+  - **Words.** All parts sang words at the melody's word times. A homophonic
+    choir does that, a contrapuntal one does not.
+  - **The single-bank render of the melody failed first.** Whether that was the
+    separator having no accompaniment to remove, the tracker jumping between
+    parts, or the bank, nobody has checked.
+
 - **One bank was built from candidates nobody has listened to.**
 
   141 candidates were mined into a `words_<song>_src/` directory and built
