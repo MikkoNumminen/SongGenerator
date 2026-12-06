@@ -101,39 +101,39 @@ never see. Resolve it on a real vocal.
 
 ## Open items
 
-- **Several voices singing a choir's parts together.**
+- **Several voices singing a choir's parts together: works by ear, lives
+  outside the tool.**
 
   A song sung by an a cappella group has no single melody. The note tracker
   follows the loudest part, so a render puts words on that one line. Rendered
-  that way with the default bank, one such song came out unlistenable by ear,
-  and the work stopped there.
+  that way with the default bank, one such song came out unlistenable by ear.
+  Sung as a choir, the same song was very good by ear at the conservative
+  level, with four different voices on four parts (2026-12-06).
 
-  The idea parked here is a real choir:
-  - find the parts (soprano, alto, tenor and bass),
-  - give each part its own voice, or the same voice at several pitches,
-  - sing them on top of one another.
+  How the choir was made, as a scratch script beside the tool:
+  - A multi-pitch transcriber (basic-pitch, ONNX, in its own environment)
+    found a median of three notes sounding at once, at most five or six.
+  - At each moment the sounding notes are dealt to four parts with no part
+    crossing another. The top and bottom notes always go to the outer parts.
+    Each inner part moves to the nearest note it can (voice leading), and
+    doubles a note when fewer than four sound. Notes under 0.12 s or quiet
+    are dropped, and each line is median-filtered over 0.25 s. The part
+    medians came out at MIDI 64, 60, 57 and 52. Voice leading cut the inner
+    parts' leaps over a fifth from 157 and 158 to 100 and 89.
+  - Each part is sung by a different bank's own arrangement of the song in
+    the restrained style: whole clips at the arrangement's times, the part's
+    line held steady per note, an octave down to sit in the speaking voices'
+    range. Each voice has its own vibrato, detune, timing offset and pan.
 
-  A first attempt never reached a listener:
-  - A multi-pitch transcriber (basic-pitch, ONNX) found a median of three notes
-    sounding at once on that song, at most five or six.
-  - At each moment the sounding notes were ranked high to low and dealt to
-    four parts, with parts doubling when fewer than four sound. The part
-    medians came out at MIDI 64, 60, 57 and 52.
-  - Each part was sung by a different bank's own arrangement in the
-    restrained style: whole clips, the part's line held steady per note,
-    shifted an octave down to sit in the speaking voices' range, each voice
-    with its own vibrato, detune and pan.
-
-  Before trying again, these need answers:
-  - **Part extraction.** Ranking notes per frame jumps between voices when one
-    part rests. Real voice leading needs tracking across time, and probably a
-    cleaner multi-pitch source than a separated mixture.
-  - **Words.** All parts sang words at the melody's word times. A homophonic
-    choir does that, a contrapuntal one does not.
-  - **The single-bank render of the melody failed first.** Whether that was the
-    separator having no accompaniment to remove, the tracker jumping between
-    parts, or the bank, nobody has checked.
-
+  Still open:
+  - **Bring it into the tool**, as a mode that takes several banks and deals
+    them the parts. It needs the multi-pitch step as an optional dependency.
+  - **The outer parts still leap**, 165 and 127 times over a fifth, because
+    they take the top and bottom transcribed notes as they are.
+  - **Words.** All parts sing at the melody's word times. A homophonic choir
+    does that, a contrapuntal one does not.
+  - **The wild level** and the variant with one voice at four pitches have
+    not been judged yet.
 - **One bank was built from candidates nobody has listened to.**
 
   141 candidates were mined into a `words_<song>_src/` directory and built
