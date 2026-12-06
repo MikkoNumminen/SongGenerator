@@ -93,6 +93,7 @@ the measurements behind both decisions.
 | [docs/TODO.md](docs/TODO.md) | What is deliberately unfinished. |
 | [docs/AI-FIRST.md](docs/AI-FIRST.md) | How legible this repo is, scored against a written rubric. |
 | [docs/AZURE.md](docs/AZURE.md) | What runs in Azure, what does not, and the measurements behind each decision. |
+| [docs/SINGING-VOICES.md](docs/SINGING-VOICES.md) | Making spoken voices sing: the pitch, choir, harmony and lyric chain, settled by ear. |
 | [web/ARCHITECTURE.md](web/ARCHITECTURE.md) | How the Angular front end is put together, and what it deliberately leaves out. |
 | [src/song_generator/config.py](src/song_generator/config.py) | Every tunable, with the reasoning behind its value. |
 
