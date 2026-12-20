@@ -25,6 +25,7 @@ exists; it is the one place the real names may be written.
 | *"sama tälle"*, *"samalla tavalla"*, *"kaikki sama"* | the same recipe and the same banks as the song before | repeat the last command with the new input | the previous request |
 | *"X:n äänellä"*, *"X ja Y"*, *"jaettu heille"* | several voices taking turns | `--voices A B` | WORKFLOWS "Sing a song with several voices taking turns" |
 | *"tee myös X-versio"* | one more bank, same song | `--bank X` on the cached stems | WORKFLOWS "Make a track from a song" |
+| *"tee X-versio"*, X a voice trained in the sibling text-to-speech project | that voice has no bank here yet | build one first by the short way, then `--bank X` | WORKFLOWS "A trained voice, the short way" |
 
 ## How it should be sung
 
