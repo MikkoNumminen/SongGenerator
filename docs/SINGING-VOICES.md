@@ -149,10 +149,59 @@ version 2's parts and changes these:
 The engine used to let a line's last note go at the first unvoiced moment of the
 original. Over a choir that moment comes at once, and one line's last vowel got
 0.14 s where the original held it for 2.0 s. It was heard as swallowed words.
-Now the last note lasts as long as the original's sound stays within 15 dB of
-the line, at least a second where there is room, and stops a short breath before
-the next line. Its last 0.4 s fade out. A closing consonant fades less, so it is
-still heard.
+The first fix held the last note as long as the original's sound stayed within
+15 dB of the line. On a song with a band that was enough. On a choir with no
+band behind it the ends were still heard as cut, so the rule is now simpler: sing
+to the end. The last note runs up to the next line when the original falls silent
+for less than 1.5 s, and 0.4 s past the original's own ending otherwise. A voice
+that also sings the next line stops about 0.1 s before it, to breathe. A voice
+that does not rings on over its start. The last 0.16 s ease down by 9 dB, and a
+closing consonant by 4 dB, so both are still heard.
+
+### Words chopped inside a line
+
+The same mistake sat inside the lines. The engine ended a word wherever the pitch
+tracker found the original unvoiced, and a pitch tracker follows one voice. Over a
+choir it reports rests that are not there: one word lasted 0.1 s and was followed
+by a second of silence while the original sang on. Over one song that came to
+23.5 s of silence in the leading voices where the original was sounding.
+
+- Inside a line a word always lasts until the next one begins. Nothing is let go
+  early, even if the original seems to rest.
+- Never read rests from the pitch track of a choir. Use the loudness of the
+  original instead.
+- The silence of a stop inside a word is capped: 0.10 s for `k p t`, 0.16 s for
+  `kk pp tt`. A spoken double stop can close for 0.3 s, which is a hole in a sung
+  line. A double consonant still has to be longer than a single one.
+- The vowels of a word are brought within 4 dB of its loudest. Spoken Finnish lets
+  the unstressed syllables fall 10 to 25 dB, and held for the length of a note
+  that is heard as the end of the word being swallowed.
+- A vowel that was whispered in the clip is given its voice back. Otherwise it is
+  silence once it is stretched.
+- With no band, a hummed choir runs under the whole song, also between the lines.
+
+A song with a band hides this fault, so a good result there says nothing about a
+song without one. Check it by measurement before anyone listens: for every line,
+compare the leading voice with the original, and look for stretches where ours is
+more than 20 dB under its own level and the original is not. Longer than 0.25 s in
+one go is a hole. The recipes folder has `check_holes.py` for this.
+
+### The Finnish r
+
+A rolled r is two or more very short drops in loudness, about 25 to 30 a second.
+The recorded clips have them. The engine takes them for faults and smooths them
+out, and what is left sounds like a speech defect. The drops have to be put back
+on the finished voice, inside the r as it was sung:
+
+- drops of 17 dB, 24 ms wide, 37 ms apart;
+- two for a single r, three at the start of a word, four for `rr`;
+- an r too short to hold them is given the room, out of the vowel before it;
+- the place of the r comes from the letters around it. The aligner's own times put
+  the start of an initial r up to 60 ms into its vowel.
+
+Recolouring the r toward the vowels around it without the drops made it worse, so
+measure any change to the r with a letter recogniser against the same clip as it
+was spoken. `rr` is still the weakest by that measure.
 
 ## One bank word per sung word ("rhythm" mode)
 

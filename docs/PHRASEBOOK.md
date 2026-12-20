@@ -38,7 +38,10 @@ owner's machine, and `docs/SINGING-VOICES.md` says how each one works.
 | *"alkuperäisillä sanoilla"*, *"biisin omilla lyriikoilla"* | the voices sing the song's real lyrics | only the song's own words, also where the original sings without words | SINGING-VOICES.md, "Singing the song's real lyrics" |
 | *"iskulauseet"*, *"samanlainen setti"* | solos in each bank's own words, shared slogan words in the choir | the approved slogan recipe in `.local/RECIPES.md` | SINGING-VOICES.md, "Solos, with the choir on chosen words" |
 | *"kuoro on sekava"*, *"laulavat eri juttuja"* | too many different words at once | one lead, everyone else on the same words | the same section |
-| *"nielee loput"*, *"vokaalit katkeavat"* | the last vowel of a line ends too early | hold it as long as the original rings, then fade it | SINGING-VOICES.md, "Line ends" |
+| *"nielee loput"*, *"vokaalit katkeavat"*, *"pitää mieluummin laulaa loppuun"* | the last word of a line ends too early | sing it up to the next line | SINGING-VOICES.md, "Line ends" |
+| *"töksäyttelee"*, *"sanoja pätkitään"* | silences between words where the original sings on | no rests inside a line; check for holes before handing over | SINGING-VOICES.md, "Words chopped inside a line" |
+| *"ärrävika"*, *"r ei ole suomalainen"* | the engine has smoothed the roll out of the r | put the roll back on the finished voice, and measure it | SINGING-VOICES.md, "The Finnish r" |
+| *"kuoron ulina taustalle"* | a hummed choir under everything | hum through the whole song, also between lines | SINGING-VOICES.md, "Words chopped inside a line" |
 | *"missä musiikki on"* | the song's own music is missing | put the instrumental back; a cappella only on request | AGENTS.md "Never drop a song's own music from a render" |
 
 ## How it should be sung
