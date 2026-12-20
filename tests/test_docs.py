@@ -138,6 +138,16 @@ def test_readme_does_not_claim_a_stale_build_status():
     assert "instrumental bed only" not in text
 
 
+def test_readme_does_not_deny_the_deployment():
+    """It named a retired publisher for four months, and said nothing was
+    deployed while its own first page linked the workflow that deploys."""
+    text = " ".join(read(ROOT / "README.md").lower().split())
+    assert "azure devops" not in text
+    assert "neither is deployed" not in text
+    assert "serves no audio" not in text
+    assert "deploy.yml" in text
+
+
 def test_workflows_commands_name_real_modules():
     """A runbook telling you to run a module that does not exist is worse than none."""
     modules = {
@@ -376,6 +386,17 @@ def test_every_section_the_phrasebook_points_at_exists():
             else:
                 assert name in agents, (
                     f"PHRASEBOOK.md points at AGENTS.md {name!r}, not found there")
+
+
+def test_the_choir_and_lyric_chain_can_be_found():
+    """Those scripts are outside the package, so no module list or parser
+    leads to the page that explains them."""
+    for doc in ("AGENTS.md", "README.md", "docs/PHRASEBOOK.md"):
+        assert "docs/SINGING-VOICES.md" in read(ROOT / doc), (
+            f"{doc} should send a reader to SINGING-VOICES.md")
+    headings = re.findall(r"^#{2,3} (.+)$", read(DOCS / "SINGING-VOICES.md"), re.M)
+    for name in re.findall(r'SINGING-VOICES\.md, "([^"]+)"', _phrasebook()):
+        assert name in headings, f"SINGING-VOICES.md has no heading {name!r}"
 
 
 def test_the_phrasebook_is_where_an_agent_starts():

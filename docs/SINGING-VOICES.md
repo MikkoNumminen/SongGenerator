@@ -36,8 +36,8 @@ octave away from its own register sounded worse by ear every time it was tried.
    few cents of detune, a slow drift, a few milliseconds of lag and its own
    stereo position.
 
-There are two levels. The wild level has more vibrato and more detune, and it
-was the favourite on every song.
+There are two levels. The wild level has more vibrato and more detune. It was
+the favourite of most songs, though not of all, so both are always made.
 
 A song that is mostly one melody line still works. All parts sing in unison and
 are told apart by timbre and by the words each bank happens to place there.
@@ -60,6 +60,20 @@ When a song has no parts to transcribe, harmony is built on top of the melody:
   weighted by note duration, and the scale notes come from that key.
 
 This was judged "perfect" by ear.
+
+## Solos, with the choir on chosen words
+
+A choir that sings all the time is tiring, and three voices singing different
+words at once are a muddle. What works by ear:
+
+- One voice leads at a time. Each gets its own passage, chosen by its range.
+- The choir comes in on refrains and on single punch words, and everyone in it
+  sings the same words as the lead or hums.
+- A voice is never pushed outside its own comfortable range.
+- A soloist has to be heard over the band. Solos are held about 3 dB over it
+  after the mix.
+- Stretches where the original sings but the recogniser heard no words are
+  given to the soloists in turn. Left alone they come out silent.
 
 ## Singing the song's real lyrics
 
@@ -117,6 +131,29 @@ Version 2 changed who sings what:
 An option called "big choir" has everyone sing every line. Version 2 was judged
 high quality by ear.
 
+Version 3 was judged the best render made so far, five out of five. It keeps
+version 2's parts and changes these:
+
+- The tune is read from the repeats of each line, averaged, instead of from the
+  loudest note at each moment, which jumps between a choir's parts.
+- Each verse line has one soloist. The others hum under it and join in on its
+  last word.
+- Refrains are sung in parts on the same words. One begins low under a
+  different lead, and the last has every voice twice.
+- Where the original sings without words, the voices sing the song's own words
+  on those notes. Slogans there were heard as not belonging to the song.
+- The song's own music stays under it, in the original key.
+
+### Line ends
+
+The engine used to let a line's last note go at the first unvoiced moment of the
+original. Over a choir that moment comes at once, and one line's last vowel got
+0.14 s where the original held it for 2.0 s. It was heard as swallowed words.
+Now the last note lasts as long as the original's sound stays within 15 dB of
+the line, at least a second where there is room, and stops a short breath before
+the next line. Its last 0.4 s fade out. A closing consonant fades less, so it is
+still heard.
+
 ## One bank word per sung word ("rhythm" mode)
 
 With a bank of single words, every word the original singer sings gets one bank
@@ -154,6 +191,11 @@ level, and the original choir could be heard singing under the new one.
 A bed more than 30 dB under the vocal is now kept at its own level relative to
 the vocal and is not levelled up.
 
+The trap has an opposite. One choir song has real but sparse music that starts
+75 s in. Its stem was taken for residue by its average level and left out, and
+the owner missed it at once. Measure the stem over time, and listen to it, before
+deciding that a song has no music.
+
 ## The default set for a new song
 
 Every new song gets the same set:
@@ -167,6 +209,8 @@ index. A song a bank was cut from is source material and is not rendered.
 
 ## Open items
 
+- The choir and lyric versions are tied to one song at a time: the tune, the
+  parts and who sings which line are written by hand for each.
 - These scripts live outside the tool, in a gitignored local recipes folder.
   They use hard-coded local paths, and note transcription needs a separate
   virtual environment. Moving them into the package, with their settings in

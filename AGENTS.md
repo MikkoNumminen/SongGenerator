@@ -106,6 +106,12 @@ Tests need `PYTHONPATH` pointed at `src` unless the package is installed:
   hand-named recordings; it now refuses unless told otherwise, and checks again
   at write time, since a clip renamed into the folder mid-run is the same hand
   work. Any new tool that writes clips needs the same refusal.
+- **Never drop a song's own music from a render.** The voices replace the
+  singer and the instrumental stays under them, also when it is sparse. Render
+  a cappella only when the owner asks for it. A stem can look empty by its
+  average level and still hold the song's music from some point on, so check
+  its level over time before calling a song bandless. Music in the mix also
+  fixes the key: do not transpose the singing away from it.
 - **Never sing a word cut short.** Every word a bank sings is heard whole:
   not syllabified, not clipped at its end. `arranged` cuts every placement to
   its slots by design, and `never_split` alone does not stop that, so a bank
@@ -323,13 +329,12 @@ Tests need `PYTHONPATH` pointed at `src` unless the package is installed:
   at 0.59x natural speed. `docs/WORKFLOWS.md`, "Tune a bank of generated
   voices", already says `never_split` is not optional for spoken material;
   the bank was built without reading it first.
-- **The sibling project's word-bank script exists only in its own git
-  history.** It says a word inside a carrier sentence and cuts it back out
-  by its own recognised timing, which is what a generated word bank should
-  be built from; it lives on an old commit of a feature branch in that
-  project, not on its current checkout. Check out that historical commit of
-  the script rather than rediscovering the need for it by trial. See
-  `docs/WORKFLOWS.md`, "Make a voice-converted copy of a bank".
+- **A generated word bank comes from the sibling project's word-bank
+  script**, `scripts/build_word_bank.py` on its main branch. It says a word
+  inside a carrier sentence and cuts it back out by its own recognised timing.
+  Its `--voice-pack` flag takes a voice trained there. Use it rather than
+  rediscovering the need for it by trial. See `docs/WORKFLOWS.md`, "A trained
+  voice, the short way".
 - **A float WAV is not a pure function of its samples.** libsndfile writes a
   PEAK chunk holding the wall-clock time of the write, at byte 60. Two runs
   producing bit-identical audio therefore produce files that differ by that one
@@ -357,6 +362,7 @@ So when behaviour changes, update the docs in the same commit:
 | How to do something, or a knob worth turning | `docs/WORKFLOWS.md` |
 | A trap that cost time once | this file |
 | A new way the owner asks for something | `docs/PHRASEBOOK.md` |
+| What the ear settled about choirs, harmony or sung lyrics | `docs/SINGING-VOICES.md` |
 
 Measured claims belong in the docs with their numbers, since "the shout was
 too loud" ages badly and "the shout was 34% of what got sung against the core
@@ -370,7 +376,9 @@ words' 29%" does not.
 3. `docs/ARCHITECTURE.md`. The pipeline, module by module.
 4. `src/song_generator/config.py`. Every decision that can be tuned, and why.
 5. `docs/WORKFLOWS.md`. The recipes for common jobs.
-6. `docs/TODO.md`. What is deliberately unfinished, including Mode B.
+6. `docs/SINGING-VOICES.md`. Choirs, harmony and a song's own lyrics. Read it
+   before any such request: the scripts are outside the package.
+7. `docs/TODO.md`. What is deliberately unfinished, including Mode B.
 
 ## Verifying a change
 

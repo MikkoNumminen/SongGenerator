@@ -76,7 +76,7 @@ tests fail if either half drifts from the other. See
 out.
 
 The site is hosted on **Azure Static Web Apps**, declared in **Bicep** and
-published by an **Azure DevOps** pipeline, all on free tiers. Azure Functions
+published by a **GitHub Actions** workflow, all on free tiers. Azure Functions
 and a managed database are deliberately not used, because the work needs a GPU
 and the job history has to sit beside it. [docs/AZURE.md](docs/AZURE.md) gives
 the measurements behind both decisions.
@@ -86,6 +86,7 @@ the measurements behind both decisions.
 | | |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Start here if you are an agent. What to run, what never to touch. |
+| [docs/PHRASEBOOK.md](docs/PHRASEBOOK.md) | What an everyday Finnish request means here, and what to run for it. |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Slot, unit, phrase, mimicry, fold. Load-bearing terms. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The pipeline, module by module. |
 | [docs/WORKFLOWS.md](docs/WORKFLOWS.md) | Recipes: add a song, extend the bank, tune density. |
@@ -151,6 +152,18 @@ tool, so the bank declares it. A handful of words carry it, a long word is
 rarer and finishes a combination, and the shout is seasoning. Left to compete
 on how well a clip fills the time, the shout wins constantly, because it is
 short enough for any slot.
+
+## More than one voice
+
+`--voices A B` sings a song from several banks, and the voice changes where the
+original singer does. It needs an optional extra, `pip install -e .[voices]`.
+For a song that both sings and recites, `--recite-voices` names the banks that
+take the recited passages. `--swallow` lets one bank word cover several of the
+original's, for songs whose words come faster than a bank word can be said.
+
+Choirs, added harmony and voices singing a song's own lyrics are made by a
+separate set of scripts that is not in the package yet.
+[docs/SINGING-VOICES.md](docs/SINGING-VOICES.md) describes how.
 
 ## Bring your own audio
 
@@ -233,12 +246,11 @@ payoff rather than becoming the texture. In the example vocabulary that is
 ## Status
 
 All four build stages are done: separation and mode detection, melody and timing
-extraction, word mapping, and formant-corrected pitch shifting. 964 tests.
+extraction, word mapping, and formant-corrected pitch shifting. 966 tests.
 
-The HTTP edge and the Angular front end are built and carry their own suites.
-Neither is deployed: that needs a Google client id and somewhere to host static
-files, both of which are decisions rather than code. Listening to a finished
-render still means going to the machine that made it, because the edge
-deliberately serves no audio yet.
+The HTTP edge and the Angular front end are built, deployed and carry their own
+suites. The front end is a static site, published on every merge that touches
+`web/`. The edge runs on the machine with the GPU and streams finished renders
+to signed-in accounts, so nothing can be played while that machine is off.
 
 Mode B remains deliberately unimplemented.

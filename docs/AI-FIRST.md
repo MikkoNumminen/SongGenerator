@@ -394,6 +394,26 @@ the phrasebook is proven only against the requests of the sessions that wrote
 it, and a new kind of request still needs a person to add its row. The rule in
 `AGENTS.md`'s table of what to update says so.
 
+### Iteration 10, the README that contradicted itself: 8.8
+
+The owner asked whether these documents and the README were in order. They were
+not, and this page had been scoring the README 10.
+
+| finding | where | fixed by |
+|---|---|---|
+| the site "published by an Azure DevOps pipeline", four months after that stopped, while the top of the page named the right workflow | README | the sentence, and a test |
+| "Neither is deployed" and "serves no audio yet", with both long untrue | README, Status | the section, and a test |
+| several voices, recited passages and `--swallow` not mentioned at all | README | "More than one voice" |
+| no row for a choir or for a song's own lyrics, the commonest requests of the month | `docs/PHRASEBOOK.md` | a section of their own |
+| `docs/SINGING-VOICES.md` linked from the README only, and behind what the ear had settled since | `AGENTS.md`, that page | the reading order, a test, and the new findings |
+| the word-bank script described as living only in git history, after it had been merged to that project's main branch | `AGENTS.md`, WORKFLOWS | both |
+| an open item calling sung lyrics not acceptable, written before they worked | a pull request never merged | the combined item in TODO |
+
+README accuracy goes from 10 to 9. The 10 was wrong when it was given: the tests
+caught the old stale claims by their exact words, and the new ones used other
+words. They still work that way, so the next stale sentence will also have to be
+found by reading.
+
 ---
 
 ## Current: 8.8
@@ -401,7 +421,7 @@ it, and a new kind of request still needs a person to add its row. The rule in
 | # | Dimension | 0 | now |
 |---|---|---|---|
 | 1 | Agent onboarding | 0 | 9 |
-| 2 | README accuracy | 3 | 10 |
+| 2 | README accuracy | 3 | 9 |
 | 3 | Architecture legibility | 4 | 10 |
 | 4 | Configuration | 9 | 9 |
 | 5 | Behaviour pinned by tests | 8 | 10 |
@@ -438,10 +458,12 @@ Rendered verification is worth closing first, because its failure mode is the
 cheapest to hit and the most embarrassing: a change that never reaches
 anybody.
 
-The four remaining 9s are honest rather than modest:
+The five remaining 9s are honest rather than modest:
 
 - **Onboarding (9)**: good, but only proven on this repo's actual traps. A
   fresh agent might still hit something nobody has hit yet.
+- **README accuracy (9)**: true today, but tests only catch the stale claims
+  somebody has already found once.
 - **Configuration (9)**. Every value carries its reasoning, but the file does
   not say which module consumes each block.
 - **Determinism (9)**: seeded and documented, though nothing *tests* that two

@@ -101,6 +101,24 @@ never see. Resolve it on a real vocal.
 
 ## Open items
 
+- **Choirs and a song's own lyrics work by ear, and live outside the tool.**
+
+  Both began as failures. A choir song rendered on its loudest line came out
+  unlistenable, and lyrics sung one syllable to a note were chopped: 69 of 160
+  words were cut short by the next entry. Both are now good, and one song sung
+  by five voices with its own lyrics is the best render made so far. How they
+  are made is in [SINGING-VOICES.md](SINGING-VOICES.md).
+
+  Still open:
+  - **Bring them into the tool**, as a mode that takes several banks and gives
+    them the parts, and one that takes lyrics. Note transcription becomes an
+    optional dependency, and the settings move to `config.py`.
+  - **Find a song's tune and parts without hand work.** Reading them from a
+    song's repeated lines worked on a song with little music and clear repeats.
+    It is untried on a song with a full band.
+  - **The outer choir parts still leap** when they are taken straight from the
+    transcription: 165 and 127 times over a fifth on one song.
+
 - **One bank was built from candidates nobody has listened to.**
 
   141 candidates were mined into a `words_<song>_src/` directory and built
