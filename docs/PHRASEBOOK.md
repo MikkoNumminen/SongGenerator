@@ -27,6 +27,20 @@ exists; it is the one place the real names may be written.
 | *"tee myös X-versio"* | one more bank, same song | `--bank X` on the cached stems | WORKFLOWS "Make a track from a song" |
 | *"tee X-versio"*, X a voice trained in the sibling text-to-speech project | that voice has no bank here yet | build one first by the short way, then `--bank X` | WORKFLOWS "A trained voice, the short way" |
 
+## Choirs and a song's own lyrics
+
+None of this is in the package yet. The scripts are in `.local/recipes/` on the
+owner's machine, and `docs/SINGING-VOICES.md` says how each one works.
+
+| what gets said | what it means | do this | read |
+|---|---|---|---|
+| *"kuoroversio"*, *"tee tästä kuoro"* | several voices on a choir's parts | one clear lead, the others on parts with the same words | SINGING-VOICES.md, "A choir from a song's own parts" |
+| *"alkuperäisillä sanoilla"*, *"biisin omilla lyriikoilla"* | the voices sing the song's real lyrics | only the song's own words, also where the original sings without words | SINGING-VOICES.md, "Singing the song's real lyrics" |
+| *"iskulauseet"*, *"samanlainen setti"* | solos in each bank's own words, shared slogan words in the choir | the approved slogan recipe in `.local/RECIPES.md` | SINGING-VOICES.md, "Solos, with the choir on chosen words" |
+| *"kuoro on sekava"*, *"laulavat eri juttuja"* | too many different words at once | one lead, everyone else on the same words | the same section |
+| *"nielee loput"*, *"vokaalit katkeavat"* | the last vowel of a line ends too early | hold it as long as the original rings, then fade it | SINGING-VOICES.md, "Line ends" |
+| *"missä musiikki on"* | the song's own music is missing | put the instrumental back; a cappella only on request | AGENTS.md "Never drop a song's own music from a render" |
+
 ## How it should be sung
 
 | what gets said | what it means | do this | read |

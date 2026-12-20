@@ -255,9 +255,10 @@ faster-whisper hallucinated a trailing "Kiitos." onto the silence after the
 last piece. Abandoned rather than tuned further.
 
 **Clean words, not yet her voice.** The sibling project already has the tool
-for this, that project's word-bank script, which exists only in its git
-history: an old commit on a feature branch ("say the word in a sentence, then
-cut it back out"), not on its current checkout. It says each word inside a
+for this, that project's word-bank script, `scripts/build_word_bank.py` on its
+main branch. (When this bank was made it existed only on an old commit, which
+is why step 1 below takes it out of history. For a new voice use "A trained
+voice, the short way".) It says each word inside a
 carrier sentence written for the expression asked for, locates the word by
 faster-whisper's own word timestamps, snaps each end to the quietest point
 nearby, trims it out, and verifies the cut by its own transcript; a word with
@@ -289,14 +290,14 @@ not be muffled going in.
 
 ### A trained voice, the short way
 
-The script is now on that feature branch
+The script is on that project's main branch
 with a `--voice-pack <pack dir>` flag, so a voice the sibling project has
 trained (a pack with its own LoRA adapter) needs no scratch copy and no path
 edit. A new voice gets the elderly female voice's approved recipe: the same
 five words, the four calm presets only, and her approved `bank.json`.
 
 ```powershell
-# in the sibling project's checkout of that branch, with its own venv
+# in the sibling project's checkout, with its own venv
 python scripts\build_word_bank.py --voice-pack <pack dir> --language fi `
     --words <word>,<word>,<word>,<word>,<word> `
     --presets narrate,command,urgent,bright --takes 4 `
