@@ -241,9 +241,10 @@ it to 0.62. Equaliser changes helped much less.
 The choir must sing from the same repaired words as the lead. A choir that sang
 the old, blurred words over a repaired lead took its score from 0.72 to 0.48.
 
-A clear track of one singer serves the others too. Convert it with another
-singer's model and only the voice changes, so one repair per song is enough for
-all the low voices.
+A clear track of one singer can be converted with another singer's model, and
+only the voice changes. It is a start and not the end: the words pass through two
+models and blur again. Give each singer a second round of the repair on that
+singer's own lines. In one song this took a low voice from 0.55 to 0.75.
 
 Tell a consonant from a break by its length. In versions that were heard as whole,
 closures of 30 to 50 ms were common and gaps of 60 ms or more were almost absent.
