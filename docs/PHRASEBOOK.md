@@ -41,6 +41,19 @@ owner's machine, and `docs/SINGING-VOICES.md` says how each one works.
 | *"nielee loput"*, *"vokaalit katkeavat"* | the last vowel of a line ends too early | hold it as long as the original rings, then fade it | SINGING-VOICES.md, "Line ends" |
 | *"missä musiikki on"* | the song's own music is missing | put the instrumental back; a cappella only on request | AGENTS.md "Never drop a song's own music from a render" |
 
+## Trained singing voices
+
+`docs/TRAINED-VOICES.md` is the method. The scripts are outside the package.
+
+| what gets said | what it means | do this | read |
+|---|---|---|---|
+| *"tee sama tälle äänelle"*, *"ajettu paranneltuun muotoon"* | a voice should get everything the approved ones got | train, audit, then the finish, in that order | TRAINED-VOICES.md, "The order of work" |
+| *"konsonantit hukassa"*, *"ei ole suomea"* | the raw model smears its consonants | run the finish for this voice | TRAINED-VOICES.md, "The audit every new voice must pass" |
+| *"ääni pätkii"*, *"rikkonaista ääntä"* | the source has holes, or the line is out of range | the whole vocal as the source, then the casting | TRAINED-VOICES.md, "A healthy source" |
+| *"taustalla rätisee"*, *"kummitus"* | the original singer leaks into the mix | nothing of the original's sound in the vocal | TRAINED-VOICES.md, "No trace of the original singer" |
+| *"liian korkealta"*, *"liian matalalla"* | the line is outside the voice's good range | another key, another singer, or a part of its own | TRAINED-VOICES.md, "Range" |
+| *"enemmän asennetta"*, *"terävöittää"* | the original's roughness is missing | the flutter and bite stage, stronger on wild | TRAINED-VOICES.md, "Attitude" |
+
 ## How it should be sung
 
 | what gets said | what it means | do this | read |

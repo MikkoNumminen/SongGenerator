@@ -414,6 +414,21 @@ caught the old stale claims by their exact words, and the new ones used other
 words. They still work that way, so the next stale sentence will also have to be
 found by reading.
 
+### Iteration 11, the repair only two voices got: 8.8
+
+A third trained singing voice was rejected for lost consonants. The repairs for
+exactly that had existed for days, and had been run on the first two voices
+only. Nothing written down said that a trained voice is raw until it has been
+through them.
+
+`docs/TRAINED-VOICES.md` now holds the whole method, with one table that pairs
+each fault as it is heard with its cause, its repair and its measurement. It
+ends with what to do when the next fault is found, and a test keeps the page
+reachable from `AGENTS.md`, the README and the phrasebook.
+
+No score moves. The scripts themselves are still outside the repo, so the page
+can go out of date without a test noticing.
+
 ---
 
 ## Current: 8.8

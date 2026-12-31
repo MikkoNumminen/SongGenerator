@@ -6,6 +6,9 @@ spoken voice actually sing a song is done by a separate chain that sits outside
 the package today (see "Open items"). Everything below was settled by ear, one
 song at a time, and the numbers are the ones that survived listening.
 
+A voice with a singing model of its own is made another way, described in
+[TRAINED-VOICES.md](TRAINED-VOICES.md).
+
 ## The engine
 
 Each clip is re-synthesised with the WORLD vocoder (`pyworld`). The original

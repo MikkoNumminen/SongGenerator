@@ -363,6 +363,7 @@ So when behaviour changes, update the docs in the same commit:
 | A trap that cost time once | this file |
 | A new way the owner asks for something | `docs/PHRASEBOOK.md` |
 | What the ear settled about choirs, harmony or sung lyrics | `docs/SINGING-VOICES.md` |
+| A fault heard in a trained singing voice, or its repair | `docs/TRAINED-VOICES.md`, and the audit table in it |
 
 Measured claims belong in the docs with their numbers, since "the shout was
 too loud" ages badly and "the shout was 34% of what got sung against the core
@@ -378,7 +379,9 @@ words' 29%" does not.
 5. `docs/WORKFLOWS.md`. The recipes for common jobs.
 6. `docs/SINGING-VOICES.md`. Choirs, harmony and a song's own lyrics. Read it
    before any such request: the scripts are outside the package.
-7. `docs/TODO.md`. What is deliberately unfinished, including Mode B.
+7. `docs/TRAINED-VOICES.md`. How a trained singing voice is made, audited and
+   repaired. Read it before training a voice or giving one a song.
+8. `docs/TODO.md`. What is deliberately unfinished, including Mode B.
 
 ## Verifying a change
 
