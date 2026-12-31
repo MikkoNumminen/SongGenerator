@@ -103,6 +103,8 @@ The model follows whatever it is given, faults included.
   reach. Measure it on records, and cast lines by it.
 - Too high, a voice cracks. An octave down, a woman's voice lost everything that
   made it hers. Both were rejected.
+- Two octaves down is never a lead. A casting rule once gave a man the end of a
+  song that way, and every other check passed it. The gate now refuses it.
 - When a line does not fit, change the song's key, give the line to another
   singer, or write the voice a part of its own. `duet_key.py` tries the keys
   before anything is sung and picks the one where the refrains fit the high voices
@@ -138,6 +140,12 @@ the song needs.
 - Check the height of every line against its singer. In seven songs the low lead
   spent 46 to 72 percent of its time too high, always in the refrains. Let a high
   voice sing the tune there and give the low voice a part of its own under it.
+- Measure whose voice holds on the record before giving out the lines.
+  `duet_hold.py` counts the breaks of every singer on every line. On one remix a
+  voice that leads well elsewhere broke on almost every line, and another singer
+  held nearly all of them. Changing the singer cured what the repairs could not.
+- Look at the seconds each lead gets after the last step, not in the plan. A
+  later step once took a singer from over 20 seconds to 2.
 - A chorus on the record is sung by the choir. If the original choir is only
   muted, the refrain sounds empty.
 - Several voices that can all lead are worth more than one more choir voice.
@@ -273,6 +281,16 @@ When no published lyrics are found, leave the words alone. Speech recognition
 fills gaps with sentences nobody sang, and a repair would make the voice sing
 them.
 
+Search again under the artist's full name before giving up. A remix is often
+listed only under the original artist.
+
+Published lyrics may not match the recording, most often in a remix. Score the
+lines against the record's own vocal, and score the same lines in a wrong order
+beside them. In one song the matching lines got 0.50 to 0.87 and the wrong order
+0.01 to 0.19, and about half of the passages matched no published line. Keep the
+lines that clear the wrong order by a wide margin and leave the other passages
+unrepaired.
+
 Let every line ring until the singer stops. The mixer used to close a line a
 fixed 0.2 s after its marked end, and in one song that cut five line ends out of
 eight while the take was still sounding. The listener heard it as words not
@@ -288,6 +306,9 @@ reads from a layered, sung source, so more training would not have helped.
 
 - Breaks in ten seconds of singing, against the whole vocal.
 - Single-sample clicks, and clipping.
+  Sharp consonants are counted as clicks too, so look at the samples before
+  mending. In one song eight of nine were consonants, and the record itself had
+  seventeen.
 - Crackle: loudness bursts a second beside the record. A very low voice scores
   high on this without any fault.
 - Letters heard, line by line, and for the song's own words the real lyrics, as
