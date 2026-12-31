@@ -104,12 +104,15 @@ The model follows whatever it is given, faults included.
 - Too high, a voice cracks. An octave down, a woman's voice lost everything that
   made it hers. Both were rejected.
 - When a line does not fit, change the song's key, give the line to another
-  singer, or write the voice a part of its own.
+  singer, or write the voice a part of its own. `duet_key.py` tries the keys
+  before anything is sung and picks the one where the refrains fit the high voices
+  and the verses fit the low ones.
 - That part is a third, fourth or fifth from the tune, chosen by the chord. The
   best refrain so far has the low voice on the tune and the high voice on such a
   part above it.
 - Change the lead by whole phrases. Handing it over inside a phrase is heard as a
-  fault.
+  fault. Inside one passage the lead changes only when both singers get at least
+  six seconds. Casting line by line made two men swap every few seconds.
 - When two voices sing together, each should still be heard as one person. Do not
   blend them into a choir, and do not let a low voice bury a high one.
 
@@ -215,6 +218,21 @@ under the sung one, and the singer's own model gets the content from the speech
 and the tune from the take. No speech is heard in the result. In four songs the
 free transcription of the voice alone rose from between 0.43 and 0.76 to between
 0.72 and 0.92. Lines that do not gain go back to what they were.
+
+What decides whether a line gains, over 274 lines in three songs:
+
+- Its length. One-word lines never gained. Of lines with six words or more, under
+  10% had to be put back.
+- Its pace. Under 0.6 words a second, two thirds were put back. From 1.5 words a
+  second up, almost every line gained.
+- How clear the record is there. The times of the words come from the record, so
+  shouting and layered voices leave the repaired line unclear as well.
+- How the lyric file is cut. A window over 8 seconds with several phrases in it
+  should be split first.
+
+Word endings and small unstressed words are most of what is still unclear. The
+score can end up above the record's own. That shows the recogniser likes clean
+articulation, and it does not show that the line sounds sung.
 
 Measure the words in the finished mix. A low lead scored 0.73 alone and 0.52 with
 the band, while the high lead lost nothing. Raising the low lead by 3 dB brought
