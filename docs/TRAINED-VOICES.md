@@ -61,6 +61,7 @@ voice in its finished form. The script is `voice_audit.py`.
 | stress on the wrong syllable | levels inside the line do not follow the song | levels and lengths set from the source's stressed syllables | how the vowel levels follow the source |
 | the end of a word or line is cut | the voice lets go before the source does | the last vowel held as long as the original rings | length beside the source |
 | a word cannot be recognised at all | the content read from a layered, sung source is blurred | the line's content taken from clean speech, see "Keeping the words clear" | real words recognised in the finished mix |
+| a low voice rattles | the model and the mixer sharpen the single pulses of the voice | the pulses above 1.5 kHz softened to the level of the voice's own recordings (`duet_pulse.py`), and no saturation on a calm voice | sharp bursts a second at each pitch, beside the training recordings |
 | muffled | dark training recordings | tone lifted toward the source, no more than the measured gap | level at 1 to 3 kHz and 6 to 10 kHz |
 
 One audit showed what the finish is worth. On the same song the letter score of an
@@ -144,6 +145,10 @@ can do. It does not decide what the song needs.
   the noise between them, for the lead and for the record. A voice without a single
   break was still rejected wherever it led, because it was 4 to 10 dB noisier than
   the record. `duet_clean.py` gives such lines to a clean voice.
+- A fault in a low voice is not a reason to raise it. Compare the finished lead with
+  the voice's own recordings at the same pitch first. One low voice had 8 sharp
+  pulses a second in its recordings and 12 to 23 in the mix, and the register was
+  right all along.
 - Do not use every voice because it exists. A song written for one singer is often
   best with one lead. A choir under it is sung from the finished lead, so that the
   syllables fall together (`duet_backing.py`).
