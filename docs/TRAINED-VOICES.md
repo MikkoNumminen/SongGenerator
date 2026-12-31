@@ -1,7 +1,7 @@
 # Making a trained singing voice
 
 This is the method for a voice that sings a whole song in its own right: a
-model trained on one singer's recordings, which then follows another singer's
+model trained on recordings of one voice, which then follows a guide
 performance. It replaced the vocoder route in
 [SINGING-VOICES.md](SINGING-VOICES.md) for songs with their own lyrics. That
 page still holds for spoken clips, choirs and slogan words.
@@ -16,7 +16,7 @@ The scripts and models are on the owner's machine, outside this repo:
 
 ## The order of work
 
-1. Separate the singer's own records and cut training clips.
+1. Prepare the training recordings and cut training clips.
 2. Train, saving several stages, and pick one by listening.
 3. Audit the raw model against a voice already approved.
 4. Run the finish: every pronunciation repair, for this voice too.
@@ -28,22 +28,20 @@ The scripts and models are on the owner's machine, outside this repo:
 7. Check, listen, and write down what was heard.
 
 Steps 3 and 4 are the ones that get forgotten. A new voice that has only been
-trained is a raw voice, and the first two approved voices sounded no better at
-that stage.
+trained is a raw voice, and the approved ones sounded no better at that stage.
 
 ## Training material
 
-- Use separated lead vocals with the echo removed. Keep only the stretches
-  where the singer is alone and the backing voices are well below.
+- Use clean solo vocals with the echo removed. Keep only the stretches where the
+  voice is alone.
 - About twenty minutes of singing is enough. Four minutes gave a usable but
   less certain voice.
-- Speech can train a singing voice when there are no songs. Take out every
-  other speaker first, by voice and not by who is meant to be talking.
-- Hold back the last seconds of one song, so a stage can be judged on something
+- Speech can train a singing voice too. Take out every other speaker first.
+- Hold back a few seconds of the material, so a stage can be judged on something
   the model never saw.
-- The model copies the sound of the records as well as the singer. Old or dark
-  recordings give a dark voice. If a singer has records from two periods, train
-  them as separate models and keep both, so that a request can name either.
+- The model copies the sound of the recordings as well as the voice. Dark
+  recordings give a dark voice. Train recordings that sound different as separate
+  models and keep them apart.
 - More training is not always better. Save a stage every few epochs and compare
   them on the same line.
 
@@ -56,27 +54,26 @@ voice in its finished form. The script is `voice_audit.py`.
 | what the ear says | what is wrong | what repairs it | what to measure |
 |---|---|---|---|
 | consonants missing, words turn into other words | the model smears k, t, p and s | the clearest of several takes for each word | a letter recogniser's score for each consonant |
-| r is gone, or has become l or j | the tongue's tap is flattened | the tap put back into every r, then the singer's own recorded r where that is not enough | the r score, and the depth of the dip |
-| k or l not heard at the start of a word | the burst is lost | a burst from the singer's own records | the score of that letter |
+| r is gone, or has become l or j | the tongue's tap is flattened | the tap put back into every r, then the voice's own recorded r where that is not enough | the r score, and the depth of the dip |
+| k or l not heard at the start of a word | the burst is lost | a burst from the voice's own recordings | the score of that letter |
 | a breath after k, t or p | the model adds air | the breath taken out | time from burst to voice |
 | a vowel leans toward another, such as u toward y | the source's accent or a neighbouring sound | another take, or the vowel's colour moved back | the vowel's resonances over time |
 | stress on the wrong syllable | levels inside the line do not follow the song | levels and lengths set from the source's stressed syllables | how the vowel levels follow the source |
 | the end of a word or line is cut | the voice lets go before the source does | the last vowel held as long as the original rings | length beside the source |
 | a word cannot be recognised at all | the content read from a layered, sung source is blurred | the line's content taken from clean speech, see "Keeping the words clear" | real words recognised in the finished mix |
-| muffled | dark training records | tone lifted toward the source, no more than the measured gap | level at 1 to 3 kHz and 6 to 10 kHz |
+| muffled | dark training recordings | tone lifted toward the source, no more than the measured gap | level at 1 to 3 kHz and 6 to 10 kHz |
 
-One audit showed what the finish is worth. On the same Finnish song the letter
-score of an approved voice was 0.46 raw and 0.65 finished, against 0.57 for the
-source singer. Its r went from 0.41 to 0.90, its t from 0.57 to 0.80 and its s
-from 0.54 to 0.82. A third voice, which the owner had rejected for lost
-consonants, scored 0.49 raw. Its training was sound. The finish had simply never
-been run on it.
+One audit showed what the finish is worth. On the same song the letter score of an
+approved voice was 0.46 raw and 0.65 finished, against 0.57 for the source singer.
+Its r went from 0.41 to 0.90, its t from 0.57 to 0.80 and its s from 0.54 to 0.82.
+Another voice, rejected for lost consonants, scored 0.49 raw. Its training was
+sound. The finish had simply never been run on it.
 
 A new voice needs three things before the finish can run: several whole-song
 takes, its own bank of recorded r, k and l sounds, and its tone measured against
-its own records. `svc_own_sounds.py` finds the sounds in the training clips. Take
-all the takes from models that sound alike. A word borrowed from a model of
-another period is heard as another person.
+its own recordings. `svc_own_sounds.py` finds the sounds in the training clips. Take
+all the takes from models that sound alike. A word borrowed from a model that
+sounds different is heard as another person.
 
 ## A healthy source
 
@@ -93,18 +90,17 @@ The model follows whatever it is given, faults included.
   steady tune.
 - A faint background choir or an instrument in the vocal stem is not singing. A
   wordless line far below the song's level, with no clear tune, stays silent.
-  One song opened with twelve seconds of such a ghost, sung in full voice.
 - A chord sung by a choir has no single tune. Find one line in it first, and
   give the model only that.
 
 ## Range
 
 - Each voice has a range where it is good, which is narrower than what it can
-  reach. Measure it on records, and cast lines by it.
-- Too high, a voice cracks. An octave down, a woman's voice lost everything that
-  made it hers. Both were rejected.
-- Two octaves down is never a lead. A casting rule once gave a man the end of a
-  song that way, and every other check passed it. The gate now refuses it.
+  reach. Measure it, and cast lines by it.
+- Too high, a voice cracks. An octave down, a high voice loses its character. Both
+  were rejected.
+- Two octaves down is never a lead. A casting rule once ended a song that
+  way, and every other check passed it. The gate now refuses it.
 - When a line does not fit, change the song's key, give the line to another
   singer, or write the voice a part of its own. `duet_key.py` tries the keys
   before anything is sung and picks the one where the refrains fit the high voices
@@ -114,16 +110,16 @@ The model follows whatever it is given, faults included.
   part above it.
 - Change the lead by whole phrases. Handing it over inside a phrase is heard as a
   fault. Inside one passage the lead changes only when both singers get at least
-  six seconds. Casting line by line made two men swap every few seconds.
+  six seconds. Casting line by line made two voices swap every few
+  seconds.
 - When two voices sing together, each should still be heard as one person. Do not
   blend them into a choir, and do not let a low voice bury a high one.
 
 ## Arranging a song
 
 An early version of the mixer handed out lines by whichever voice had the lowest
-fault score. It gave one song to a single man for four minutes and left the woman
-43 seconds of a duet. Range decides what a singer can do. It does not decide what
-the song needs.
+fault score. It gave nearly a whole song to one voice. Range decides what a singer
+can do. It does not decide what the song needs.
 
 - Write the arrangement by hand before anything is sung: a lead for each verse
   and refrain, as whole phrases.
@@ -137,13 +133,13 @@ the song needs.
 - Give each voice the role it is good at. A calm, low voice tells the story in
   the verses. Fast and aggressive lines go to a voice that has bite. Roughness
   added in the mix did not turn a storyteller into a shouter.
-- Check the height of every line against its singer. In seven songs the low lead
-  spent 46 to 72 percent of its time too high, always in the refrains. Let a high
+- Check the height of every line against its singer. The low lead once
+  spent about half of its time too high, always in the refrains. Let a high
   voice sing the tune there and give the low voice a part of its own under it.
 - Measure whose voice holds on the record before giving out the lines.
-  `duet_hold.py` counts the breaks of every singer on every line. On one remix a
-  voice that leads well elsewhere broke on almost every line, and another singer
-  held nearly all of them. Changing the singer cured what the repairs could not.
+  `duet_hold.py` counts the breaks of every singer on every line. In one song
+  a voice that leads well elsewhere broke on almost every line, and another held
+  nearly all of them. Changing the singer cured what the repairs could not.
 - Look at the seconds each lead gets after the last step, not in the plan. A
   later step once took a singer from over 20 seconds to 2.
 - A chorus on the record is sung by the choir. If the original choir is only
@@ -154,9 +150,9 @@ the song needs.
 ## No trace of the original singer
 
 An early mixer borrowed the original singer's consonants above 1.1 kHz to make
-the words clearer. On a rough performance that let the original's rasp through,
-and it was heard as a ghost crackling behind the new singer for the whole song.
-In the worst song the ghost sounded during 19% of the singing, 11.7 dB under the
+the words clearer. That let the original's rasp through, and it was heard as a
+ghost crackling behind the new singer.
+In the worst case the ghost sounded during 19% of the singing, 11.7 dB under the
 new voice. In songs nobody complained about it was 7 to 8%, and 17 to 20 dB
 under.
 
@@ -174,10 +170,10 @@ where the original singer is not supposed to be heard.
 
 ## Attitude
 
-The trained voices were called beautiful and padded where the original was
-angry. Loudness was not the cause: its range already matched. The missing part
-was the roughness of the voice, a fast flutter in loudness between 20 and 180
-times a second, which was 4 to 6.5 dB short in every voice.
+The trained voices sounded soft beside the original. Loudness was not the cause:
+its range already matched. The missing part was the roughness of the voice, a fast
+flutter in loudness between 20 and 180 times a second, which was 4 to 6.5 dB short
+in every voice.
 
 The mixer reads that flutter from the original as a gain curve and applies it to
 the new voice, with a lift around 3 kHz. No sound is copied. The conservative
@@ -192,12 +188,11 @@ to 0.55, the converted voices scored 0.22 to 0.30.
 
 - Use the song's published, timed lyrics as the reference. What speech
   recognition hears on the record is a guess and has wrong words in it.
-- Check the downloaded timing against the recording before using it. Three of
-  eight songs had the right words at the wrong places, because the timing came
-  from another edit with verses cut, repeated or reordered.
+- Check the timing against the recording before using it. The right words can be
+  at the wrong places when the timing comes from another edit.
 - Score every take, line by line, by how likely the real words are in the sound.
-  For English use a speech recogniser that knows English. The letter model that
-  works for Finnish gave the record itself 0.2 and could not rank anything.
+  Use a speech recogniser that knows the song's language. A letter model for the
+  wrong language gave the record itself 0.2 and could not rank anything.
 - Let the casting choose the clearest take among the healthy ones, and keep the
   same singer on each line, so that the arrangement does not change by accident.
 - Takes sung from the whole vocal were clearer than takes sung from a separated
@@ -266,25 +261,22 @@ then the ear is right.
 A passage with no lyrics is not a solo. Wordless backing singing was once given
 to a lead voice and sounded wrong. Check such passages against the lyrics and
 leave them silent or in the background.
-This happened in two of the first three songs, so it is a rule in the casting
+It is a rule in the casting
 now: a short passage with no real words that also comes out broken stays silent.
 
-Some passages have lyrics but no steady pitch, such as a robot voice reading
-digits. The converter then guesses the tune and the words turn into noise. Ask a
-speech recogniser first whether the record itself is understood there, and check the
-result the same way. Two repairs failed this check on such a passage: the
-record's own sound with a steady tune, and stretched synthetic speech. The word
-repair above worked. The digits were spoken cleanly, only their content was laid
-along the sung line, and the recogniser then heard them from the new voice.
+Some passages have lyrics but no steady pitch, such as a spoken part. The
+converter then guesses the tune and the words turn into noise. Ask a speech
+recogniser first whether the record itself is understood there, and check the
+result the same way. Two repairs failed this check on such a passage: the record's
+own sound with a steady tune, and stretched synthetic speech. The word repair
+above worked. The words were spoken cleanly, only their content was laid along the
+line, and the recogniser then heard them from the new voice.
 
 When no published lyrics are found, leave the words alone. Speech recognition
 fills gaps with sentences nobody sang, and a repair would make the voice sing
 them.
 
-Search again under the artist's full name before giving up. A remix is often
-listed only under the original artist.
-
-Published lyrics may not match the recording, most often in a remix. Score the
+Published lyrics may not match the recording. Score the
 lines against the record's own vocal, and score the same lines in a wrong order
 beside them. In one song the matching lines got 0.50 to 0.87 and the wrong order
 0.01 to 0.19, and about half of the passages matched no published line. Keep the
@@ -297,7 +289,7 @@ eight while the take was still sounding. The listener heard it as words not
 pronounced to the end. The line now closes when the take itself falls silent.
 
 If the words stay unclear, find out where they are lost before training anything.
-Clean spoken English through the same voice models was transcribed 97 to 99 per
+Clean speech through the same voice models was transcribed 97 to 99 per
 cent right, and the base model from before any singer was as unclear on the
 sung record as the finished voices. The loss was in what the content encoder
 reads from a layered, sung source, so more training would not have helped.
@@ -327,7 +319,7 @@ reads from a layered, sung source, so more training would not have helped.
 These are enforced. `duet_gate.py` runs before anything is copied to `output/`
 and refuses a song that fails: a leak, clipping, breaks, clicks, a mix older than
 its casting, a missing arrangement, takes never scored against the lyrics, a sung
-line that came out silent, a woman's line outside her own height, a duet one
+line that came out silent, a high voice's line outside its own height, a duet one
 singer hardly sings in, or a lead voice that has not been through the audit and
 the finish. The list of voices allowed to lead is a file that the audit adds
 to. Engines that caused a rejected version refuse to start.

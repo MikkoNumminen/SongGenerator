@@ -401,7 +401,7 @@ def test_the_choir_and_lyric_chain_can_be_found():
 
 
 def test_the_trained_voice_method_can_be_found_and_kept_current():
-    """A repair made for two voices was never run on the third, because
+    """A repair made for earlier voices was never run on a new one, because
     nothing said it applied to every voice."""
     for doc in ("AGENTS.md", "README.md", "docs/PHRASEBOOK.md"):
         assert "docs/TRAINED-VOICES.md" in read(ROOT / doc), (
