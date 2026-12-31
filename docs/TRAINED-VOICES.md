@@ -159,6 +159,25 @@ can do. It does not decide what the song needs.
 - Several voices that can all lead are worth more than one more choir voice.
   They let the song change hands without a drop in quality.
 
+### What the choir sings
+
+The choir takes its words and timing from the finished lead, and its style from
+the music.
+
+- In beat-driven music it doubles the hook. The voices sing the lead's own tune,
+  the low ones an octave under it, in a small room, bright, and slightly quieter on
+  each kick. Long wet chords were rejected there. `duet_hookparts.py` writes the
+  parts and an empty file `TIGHT` in the song's folder switches the mix.
+- In a slow song it sings harmony under the refrains and one line before them. The
+  verses stay solo. `duet_ballad.py` takes the interval the record's own harmony
+  uses under each note of the tune, and where the record has none, the scale tone
+  that the band's chord supports.
+- Let it grow. Start the first refrain with fewer voices than the last.
+- Keep it off passages where the record only holds a vowel.
+
+Speech on the record, such as an introduction, belongs to the song. Give it to one
+of the singers and repair its words. Do not mute it.
+
 ## No trace of the original singer
 
 An early mixer borrowed the original singer's consonants above 1.1 kHz to make
@@ -191,6 +210,11 @@ The mixer reads that flutter from the original as a gain curve and applies it to
 the new voice, with a lift around 3 kHz. No sound is copied. The conservative
 version gets 0.6 of it and the wild version all of it. A stretch the owner has
 praised is locked and left as it was.
+
+The added roughness has a cost. Measure the loudness flutter of the record, of the
+take and of the mix. If the take already matches the record, adding more is heard
+as crackle. One singer went from 0.15 to 0.24 where the record had 0.16. A file
+`CALM` in the song's folder lists the singers who get none.
 
 ## Keeping the words clear
 
@@ -312,6 +336,22 @@ cent right, and the base model from before any singer was as unclear on the
 sung record as the finished voices. The loss was in what the content encoder
 reads from a layered, sung source, so more training would not have helped.
 
+The per-word score compares the voice with the words it was told to sing, and it
+can be high for a line nobody understands. Finish with a free test: a large
+speech recogniser hears the whole mix without being told the lyrics, and each
+word counts as caught or lost (`duet_listen.py`). Run it on the old and the new
+version and on the record. For lines that lose words, sing four variants of the
+repair and let the same test choose (`duet_variants.py`, `duet_pick.py`,
+`duet_apply.py`). In one song the hardest lines went from 61% to 84% of their
+words.
+
+Check that the lyric file is complete before the repair. Lines the aligner scored
+low were once dropped from it without a word, and the passages were then sung as
+plain conversions with no repair. In one song half of the lines were missing.
+List every sung passage that has no lyric line, score the candidate lines against
+the record there, and put the missing ones back. Repeated refrains are the usual
+loss. Where only a vowel is sung, write no line.
+
 ## Checks before a file is handed over
 
 - Breaks in ten seconds of singing, against the whole vocal.
@@ -336,6 +376,10 @@ reads from a layered, sung source, so more training would not have helped.
   of their own stay silent.
 - Each version is a new file. An approved render is never written over.
 - The original singer's waveform in the new vocal, as above.
+- No line far below its place. A line's level used to follow the record's lead
+  stem. Where the separator had put the singing in the other stem, the line came
+  out 13 dB too quiet. The level now follows the whole vocal there, and the gate
+  stops a line more than 8 dB under it.
 
 These are enforced. `duet_gate.py` runs before anything is copied to `output/` and
 refuses a song that fails: a leak, clipping, breaks, clicks, a hoarse lead, a
