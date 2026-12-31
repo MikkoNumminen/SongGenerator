@@ -140,6 +140,13 @@ can do. It does not decide what the song needs.
   `duet_hold.py` counts the breaks of every singer on every line. In one song
   a voice that leads well elsewhere broke on almost every line, and another held
   nearly all of them. Changing the singer cured what the repairs could not.
+- Measure hoarseness too. `duet_hiss.py` compares the harmonics of the voice with
+  the noise between them, for the lead and for the record. A voice without a single
+  break was still rejected wherever it led, because it was 4 to 10 dB noisier than
+  the record. `duet_clean.py` gives such lines to a clean voice.
+- Do not use every voice because it exists. A song written for one singer is often
+  best with one lead. A choir under it is sung from the finished lead, so that the
+  syllables fall together (`duet_backing.py`).
 - Look at the seconds each lead gets after the last step, not in the plan. A
   later step once took a singer from over 20 seconds to 2.
 - A chorus on the record is sung by the choir. If the original choir is only
@@ -272,6 +279,12 @@ own sound with a steady tune, and stretched synthetic speech. The word repair
 above worked. The words were spoken cleanly, only their content was laid along the
 line, and the recogniser then heard them from the new voice.
 
+The file can also have a whole verse replaced by another one. The repair then
+forces wrong words into the wrong rhythm, and fast lines break up. The sign is that
+the record itself scores under 0.25 for its own line. `duet_lyricfix.py` scores
+every such passage against all lines of the song and says whether the line is
+right, wrong or missing. Passages that are not right go back to the plain take.
+
 When no published lyrics are found, leave the words alone. Speech recognition
 fills gaps with sentences nobody sang, and a repair would make the voice sing
 them.
@@ -313,16 +326,20 @@ reads from a layered, sung source, so more training would not have helped.
   noise in place of a voice.
 - The gate must read the newest measurement. It once read an old file and let two
   songs through that were over the limit.
+- No faint echo sung out loud. The levelling once lifted a repeat that was barely
+  heard on the record by 9 to 12 dB. Lines far below the song's level with no words
+  of their own stay silent.
 - Each version is a new file. An approved render is never written over.
 - The original singer's waveform in the new vocal, as above.
 
-These are enforced. `duet_gate.py` runs before anything is copied to `output/`
-and refuses a song that fails: a leak, clipping, breaks, clicks, a mix older than
-its casting, a missing arrangement, takes never scored against the lyrics, a sung
-line that came out silent, a high voice's line outside its own height, a duet one
-singer hardly sings in, or a lead voice that has not been through the audit and
-the finish. The list of voices allowed to lead is a file that the audit adds
-to. Engines that caused a rejected version refuse to start.
+These are enforced. `duet_gate.py` runs before anything is copied to `output/` and
+refuses a song that fails: a leak, clipping, breaks, clicks, a hoarse lead, a
+lifted echo, a mix older than its casting, a missing arrangement, takes never
+scored against the lyrics, a sung line that came out silent, a high voice's line
+outside its own height, a duet one singer hardly sings in, or a lead voice that
+has not been through the audit and the finish. The list of voices allowed to lead
+is a file that the audit adds to. Engines that caused a rejected version refuse to
+start.
 
 Passing these does not make a version good. Two mixes passed every check there
 was at the time and were rejected in the first minute. The owner listens before a
