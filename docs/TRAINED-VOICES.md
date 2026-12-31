@@ -394,6 +394,49 @@ Passing these does not make a version good. Two mixes passed every check there
 was at the time and were rejected in the first minute. The owner listens before a
 version counts as done.
 
+### When a voice breaks, look at the pitch curve first
+
+Most howls, leaps and breaking voices came from the tune, and other takes did not
+cure them. The pitch tracker slips an octave, or follows a held note in the
+background, and every take sung from that curve repeats the slip.
+
+- Plot the curve of the bad spot against the finished lead before trying takes.
+- Mend the curve and give it to the voice model as its tune. `duet_retune.py`
+  does this. Where the curve follows a background note, borrow the tune from the
+  same words elsewhere in the song.
+- Compare the result with the record's curve. Comparing it with notes written by
+  hand only confirms the same mistake.
+- Mark breath only where a consonant lasts 40 ms or more. A flag that flickers
+  inside a vowel switches the voice on and off.
+- A mended take must stay in the cast until the mix. An automatic check once
+  traded ten of them back for the raw ones. Read the cast again after mixing.
+- A phrase at the bottom of a singer's range stays unclear in every take. Move it
+  to the singer's strong range or give it to another singer.
+- When a held word sounds like another word, compare the energy at 1.9 to 3.6 kHz
+  with that at 0.6 to 1.5 kHz against the record. A dark "ee" is heard as "oo".
+
+### A second reviewer
+
+A mix that is good but still sounds machine made can be given to another coding
+agent for review. The first trial was accepted by the owner. It found faults that
+every check above had passed: the lead vanishing for a tenth of a second at the
+joins between takes, held notes with a fifth of the natural vibrato, and short
+pitch jumps inside a vowel.
+
+1. Copy the song's folder. The reviewer works only in the copy, without network
+   access.
+2. Write the task down: the owner's own words about the version, what each file
+   is, and which passages are approved and must stay as they are.
+3. Ask for measurements first and repairs second, with times, before and after
+   numbers and what is still uncertain.
+4. Let it ask for new takes in a job file. The voice models run outside it.
+5. Check the result yourself before handing it over. Subtract the old mix from
+   the new one over the approved passage. The difference must be zero.
+
+The desktop app brings its own command line program, which can be newer than the
+installed one. On Windows it needs `-c windows.sandbox="unelevated"` with
+`-s workspace-write`, or it can only read.
+
 ## Keeping the method current
 
 Whoever hears or fixes a fault in a trained voice does all of this:
