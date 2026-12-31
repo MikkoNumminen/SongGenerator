@@ -263,9 +263,10 @@ now: a short passage with no real words that also comes out broken stays silent.
 Some passages have lyrics but no steady pitch, such as a robot voice reading
 digits. The converter then guesses the tune and the words turn into noise. Ask a
 speech recogniser first whether the record itself is understood there, and check the
-result the same way. Two repairs have failed this check on such a passage: the
-record's own sound with a steady tune, and stretched synthetic speech. It is
-still an open problem.
+result the same way. Two repairs failed this check on such a passage: the
+record's own sound with a steady tune, and stretched synthetic speech. The word
+repair above worked. The digits were spoken cleanly, only their content was laid
+along the sung line, and the recogniser then heard them from the new voice.
 
 When no published lyrics are found, leave the words alone. Speech recognition
 fills gaps with sentences nobody sang, and a repair would make the voice sing
