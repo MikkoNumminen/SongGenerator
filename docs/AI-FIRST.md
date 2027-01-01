@@ -414,6 +414,33 @@ caught the old stale claims by their exact words, and the new ones used other
 words. They still work that way, so the next stale sentence will also have to be
 found by reading.
 
+### Iteration 11, the repair a new voice never got: 8.8
+
+A newly trained singing voice was rejected for lost consonants. The repairs for
+exactly that already existed, and had been run on the earlier voices only. Nothing written down said that a trained voice is raw until it has been
+through them.
+
+`docs/TRAINED-VOICES.md` now holds the whole method, with one table that pairs
+each fault as it is heard with its cause, its repair and its measurement. It
+ends with what to do when the next fault is found, and a test keeps the page
+reachable from `AGENTS.md`, the README and the phrasebook.
+
+No score moves. The scripts themselves are still outside the repo, so the page
+can go out of date without a test noticing.
+
+### Iteration 12, one page for each kind of work: 8.8
+
+The trained voice page had grown to 450 lines and mixed training, casting, words,
+faults and mixing. An agent sent to repair one line had to read all of it. It is
+now five pages: the method, the words, the faults of a line, the arrangement and
+the mix. Each fault is written the same way: how it is heard, its cause, how it is
+measured, its cure, and what was tried and rejected.
+
+The phrasebook has a row for each new request, and the test that keeps the method
+reachable now covers all five pages and the headings the rows name.
+
+No score moves, for the same reason as above.
+
 ---
 
 ## Current: 8.8
