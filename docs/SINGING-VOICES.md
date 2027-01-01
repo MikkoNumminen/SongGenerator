@@ -7,7 +7,7 @@ the package today (see "Open items"). Everything below was settled by ear, one
 song at a time, and the numbers are the ones that survived listening.
 
 A voice with a singing model of its own is made another way, described in
-[TRAINED-VOICES.md](TRAINED-VOICES.md).
+[TRAINED-VOICES.md](TRAINED-VOICES.md) and the pages it lists.
 
 ## The engine
 

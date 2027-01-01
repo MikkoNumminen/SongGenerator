@@ -428,6 +428,19 @@ reachable from `AGENTS.md`, the README and the phrasebook.
 No score moves. The scripts themselves are still outside the repo, so the page
 can go out of date without a test noticing.
 
+### Iteration 12, one page for each kind of work: 8.8
+
+The trained voice page had grown to 450 lines and mixed training, casting, words,
+faults and mixing. An agent sent to repair one line had to read all of it. It is
+now five pages: the method, the words, the faults of a line, the arrangement and
+the mix. Each fault is written the same way: how it is heard, its cause, how it is
+measured, its cure, and what was tried and rejected.
+
+The phrasebook has a row for each new request, and the test that keeps the method
+reachable now covers all five pages and the headings the rows name.
+
+No score moves, for the same reason as above.
+
 ---
 
 ## Current: 8.8

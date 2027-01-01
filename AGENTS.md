@@ -364,6 +364,10 @@ So when behaviour changes, update the docs in the same commit:
 | A new way the owner asks for something | `docs/PHRASEBOOK.md` |
 | What the ear settled about choirs, harmony or sung lyrics | `docs/SINGING-VOICES.md` |
 | A fault heard in a trained singing voice, or its repair | `docs/TRAINED-VOICES.md`, and the audit table in it |
+| Unclear words or consonants, or new words for a song | `docs/SUNG-WORDS.md` |
+| A break, growl, leap or bad join in one line | `docs/VOICE-FAULTS.md` |
+| What was settled about leads, choirs and endings | `docs/SONG-ARRANGING.md` |
+| How a mix is repaired, reviewed or judged | `docs/SONG-MIXING.md` |
 
 Measured claims belong in the docs with their numbers, since "the shout was
 too loud" ages badly and "the shout was 34% of what got sung against the core
@@ -381,7 +385,10 @@ words' 29%" does not.
    before any such request: the scripts are outside the package.
 7. `docs/TRAINED-VOICES.md`. How a trained singing voice is made, audited and
    repaired. Read it before training a voice or giving one a song.
-8. `docs/TODO.md`. What is deliberately unfinished, including Mode B.
+8. `docs/SUNG-WORDS.md`, `docs/VOICE-FAULTS.md`, `docs/SONG-ARRANGING.md` and
+   `docs/SONG-MIXING.md`. The same method, one page for each kind of work. Read
+   the one that fits the request.
+9. `docs/TODO.md`. What is deliberately unfinished, including Mode B.
 
 ## Verifying a change
 

@@ -83,7 +83,7 @@ def test_constants_named_in_docs_actually_exist(doc):
     allowed = {
         "AGENTS", "README", "GLOSSARY", "ARCHITECTURE", "WORKFLOWS", "CLAUDE",
         "AZURE", "DESIGN", "PHRASEBOOK", "RECIPES", "SINGING", "VOICES",
-        "TRAINED",
+        "TRAINED", "WORDS", "VOICE", "FAULTS", "ARRANGING", "MIXING",
         "DEMUCS", "WORLD", "PATH", "JSON", "LUFS", "PYTHONPATH", "GPU",
         "NVIDIA", "TSV", "BOM", "DENSITY", "CLIMAXES", "STAGE", "LISTEN",
         "FIRST", "FORMATS", "BRAVO", "OTHER", "PLAYFULNESS", "SOURCES",
@@ -411,6 +411,16 @@ def test_the_trained_voice_method_can_be_found_and_kept_current():
     for name in re.findall(r'TRAINED-VOICES\.md, "([^"]+)"', _phrasebook()):
         assert name in headings, f"TRAINED-VOICES.md has no heading {name!r}"
     assert "Keeping the method current" in headings
+    # One page for each kind of work continues the method. Each must be reachable
+    # from the same places, and from the method itself.
+    for name in ("SUNG-WORDS", "VOICE-FAULTS", "SONG-ARRANGING", "SONG-MIXING"):
+        for doc in ("AGENTS.md", "README.md", "docs/PHRASEBOOK.md"):
+            assert f"docs/{name}.md" in read(ROOT / doc), (
+                f"{doc} should send a reader to {name}.md")
+        assert f"({name}.md)" in page, f"TRAINED-VOICES.md never links {name}.md"
+        known = re.findall(r"^#{2,3} (.+)$", read(DOCS / f"{name}.md"), re.M)
+        for cited in re.findall(name + r'\.md, "([^"]+)"', _phrasebook()):
+            assert cited in known, f"{name}.md has no heading {cited!r}"
 
 
 def test_the_phrasebook_is_where_an_agent_starts():

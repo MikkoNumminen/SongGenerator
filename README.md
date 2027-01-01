@@ -96,6 +96,10 @@ the measurements behind both decisions.
 | [docs/AZURE.md](docs/AZURE.md) | What runs in Azure, what does not, and the measurements behind each decision. |
 | [docs/SINGING-VOICES.md](docs/SINGING-VOICES.md) | Making spoken voices sing: the pitch, choir, harmony and lyric chain, settled by ear. |
 | [docs/TRAINED-VOICES.md](docs/TRAINED-VOICES.md) | Making a trained singing voice: training, the audit every voice must pass, and its upkeep. |
+| [docs/SUNG-WORDS.md](docs/SUNG-WORDS.md) | Keeping sung words clear, repairing consonants, and giving a song new words. |
+| [docs/VOICE-FAULTS.md](docs/VOICE-FAULTS.md) | Growls, breaks, falls and bad joins in a sung line: cause, measurement and cure. |
+| [docs/SONG-ARRANGING.md](docs/SONG-ARRANGING.md) | Who leads, who answers, what the choir sings and how loud. |
+| [docs/SONG-MIXING.md](docs/SONG-MIXING.md) | Repairing an approved mix, asking for a review, judging a version and running long jobs. |
 | [web/ARCHITECTURE.md](web/ARCHITECTURE.md) | How the Angular front end is put together, and what it deliberately leaves out. |
 | [src/song_generator/config.py](src/song_generator/config.py) | Every tunable, with the reasoning behind its value. |
 

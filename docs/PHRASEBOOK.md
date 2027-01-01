@@ -43,7 +43,9 @@ owner's machine, and `docs/SINGING-VOICES.md` says how each one works.
 
 ## Trained singing voices
 
-`docs/TRAINED-VOICES.md` is the method. The scripts are outside the package.
+`docs/TRAINED-VOICES.md` is the method. `docs/SUNG-WORDS.md`,
+`docs/VOICE-FAULTS.md`, `docs/SONG-ARRANGING.md` and `docs/SONG-MIXING.md` continue
+it. The scripts are outside the package.
 
 | what gets said | what it means | do this | read |
 |---|---|---|---|
@@ -53,6 +55,13 @@ owner's machine, and `docs/SINGING-VOICES.md` says how each one works.
 | *"taustalla rätisee"*, *"kummitus"* | the original singer leaks into the mix | nothing of the original's sound in the vocal | TRAINED-VOICES.md, "No trace of the original singer" |
 | *"liian korkealta"*, *"liian matalalla"* | the line is outside the voice's good range | another key, another singer, or a part of its own | TRAINED-VOICES.md, "Range" |
 | *"enemmän asennetta"*, *"terävöittää"* | the original's roughness is missing | the flutter and bite stage, stronger on wild | TRAINED-VOICES.md, "Attitude" |
+| *"sanoista ei saa selvää"* | the words are lost in the conversion or under the band | find where they are lost, then repair the line or the consonants | SUNG-WORDS.md, "Keeping the words clear" and SUNG-WORDS.md, "Repairing consonants" |
+| *"samaan biisiin omat sanat"* | the song with other words, still sung | whole spoken lines on one sung performance | SUNG-WORDS.md, "Giving a song new words" |
+| *"ääni örisee"* | a take sung from an empty tune | map the growls, trade the take, mix again | VOICE-FAULTS.md, "A growl with no note in it" |
+| *"ääni katkeaa"*, *"hyppää toiseen säkeeseen"* | a slip in the tune, or a change of take inside a word | mend the tune and sing the phrase as one take | VOICE-FAULTS.md, "One take for a phrase" |
+| *"lopetus on vaisu"* | the last note slides down | hold the song's own last note, with the lift in the choir | VOICE-FAULTS.md, "The last note of a climax" |
+| *"enemmän kuoroa"*, *"yhteislaulua"* | the lead is alone for too long | a second voice beside it, and the group on a few words | SONG-ARRANGING.md, "Singing together" |
+| *"korjaa vain tämä kohta"* | the rest is approved and must stay | add the difference to the approved mix | SONG-MIXING.md, "Change an approved mix by adding to it" |
 
 ## How it should be sung
 
